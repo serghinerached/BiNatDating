@@ -1,0 +1,1 @@
+ALTER TABLE "annonces" ADD COLUMN "infos" text;
