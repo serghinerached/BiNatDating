@@ -4,5 +4,5 @@
 //export const API_URL = "http://10.12.5.8:5001/api";  // adresse IP
 //export const API_URL = "http://192.168.1.10:5001/api"; // adresse IP
 //export const API_URL = "http://localhost:5001/api";
-export const API_URL = "https://recipe-app-api-albiimmobilier-1.onrender.com/api"; // render
+export const API_URL = "https://binatdating.onrender.com/api"; // render
 
