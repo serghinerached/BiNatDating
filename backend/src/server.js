@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import express from "express";
 import fs from "fs";
 import { google } from "googleapis";
@@ -7,7 +7,7 @@ import path from "path";
 import job from "./config/cron.js";
 import { db } from "./config/db.js";
 import { ENV } from "./config/env.js";
-import { annoncesTable, favoritesTable, photosTable, statsTable, usersTable } from "./db/schema.js";
+import { profilsTable } from "./db/schema.js";
 
 const __dirname = path.resolve();
 
@@ -61,7 +61,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 //-------------------------------------------
 
 // Endpoint pour uploader une image depuis Expo et la mettre sur Google Drive
-app.post("/api/annonces/upload", upload.single("image"), async (req, res) => {
+app.post("/api/profils/upload", upload.single("image"), async (req, res) => {
   try {
     const file = req.file;
     if (!file) return res.status(400).json({ error: "Pas d'image fournie" });
@@ -106,129 +106,72 @@ app.get("/api/health", (req, res) => {
 
 //-------------------- FAVORITES ------------------
 
-app.post("/api/favorites", async (req, res) => {
+
+
+//-------------------- profils ------------------
+
+app.get("/api/profils/all", async (req, res) => {
   try {
-    const { userId, annonceId } = req.body;
-    if (!userId || !annonceId)
-      return res.status(400).json({ error: "Remplir tous les champs !" });
-
-    const newFavorite = await db
-      .insert(favoritesTable)
-      .values({ userId, annonceId})
-      .returning();
-
-    res.status(201).json(newFavorite[0]);
+    const profils = await db.select().from(profilsTable);
+    res.status(200).json(profils);
   } catch (error) {
-    console.log("Error adding favorite", error);
+    console.log("Error fetching the profils", error);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
 
-app.get("/api/favorites/all", async (req, res) => {
-  try {
-    const favorites = await db.select().from(favoritesTable);
-    res.status(200).json(favorites);
-  } catch (error) {
-    console.log("Error fetching the favorites", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
-
-app.get("/api/favorites/:userId", async (req, res) => {
-  try {
-    const { userId } = req.params;
-    const userFavorites = await db
-      .select()
-      .from(favoritesTable)
-      .where(eq(favoritesTable.userId, userId));
-    res.status(200).json(userFavorites);
-  } catch (error) {
-    console.log("Error fetching the favorites", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
-
-app.delete("/api/favorites/:userId/:annonceId", async (req, res) => {
-  try {
-    const { userId, annonceId } = req.params;
-    await db
-      .delete(favoritesTable)
-      .where(
-        and(
-          eq(favoritesTable.userId, userId),
-          eq(favoritesTable.annonceId, parseInt(annonceId))
-        )
-      );
-    res.status(200).json({ message: "Favorite removed successfully" });
-  } catch (error) {
-    console.log("Error removing a favorite", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
-
-//-------------------- ANNONCES ------------------
-
-app.get("/api/annonces/all", async (req, res) => {
-  try {
-    const annonces = await db.select().from(annoncesTable);
-    res.status(200).json(annonces);
-  } catch (error) {
-    console.log("Error fetching the annonces", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
-
-app.get("/api/annonces/:id", async (req, res) => {
+app.get("/api/profils/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const annoncesById = await db
+    const profilsById = await db
       .select()
-      .from(annoncesTable)
-      .where(eq(annoncesTable.id, id));
+      .from(profilsTable)
+      .where(eq(profilsTable.id, id));
 
-    res.status(200).json(annoncesById);
+    res.status(200).json(profilsById);
   } catch (error) {
-    console.log("Error fetching the annonces", error);
+    console.log("Error fetching the profils", error);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
-
-app.get("/api/annonces/user/:userId", async (req, res) => {
+/*
+app.get("/api/profils/user/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
-    const annoncesByUserId = await db
+    const profilsByUserId = await db
       .select()
-      .from(annoncesTable)
-      .where(eq(annoncesTable.userId, userId));
-    res.status(200).json(annoncesByUserId);
+      .from(profilsTable)
+      .where(eq(profilsTable.userId, userId));
+    res.status(200).json(profilsByUserId);
   } catch (error) {
-    console.log("Error fetching the annonces", error);
+    console.log("Error fetching the profils", error);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
-
-app.delete("/api/annonces/:annonceId", async (req, res) => {
+*/
+/*
+app.delete("/api/profils/:annonceId", async (req, res) => {
   try {
     const { annonceId } = req.params;
     await db
-      .delete(annoncesTable)
-      .where(eq(annoncesTable.id, annonceId));
+      .delete(profilsTable)
+      .where(eq(profilsTable.id, annonceId));
     res.status(200).json({ message: "Annonce supprimé !" });
   } catch (error) {
     console.log("Erreur suppression annonce", error);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
-
-app.post("/api/annonces", async (req, res) => {
+*/
+app.post("/api/profils", async (req, res) => {
   try {
-    const {type, chauffage, pieces, surface, prix, userId,dpe, ges, infos } = req.body;
-    if (!type || !chauffage || !pieces || !surface || !prix || !userId || !dpe || !ges)
+    const {prenom, genre, age, departement, secondeNationalite } = req.body;
+    if (!prenom || !genre || !age || !departement || !secondeNationalite)
       return res.status(400).json({ error: "Remplir tous les champs !" });
 
     const newFavorite = await db
-      .insert(annoncesTable)
-      .values({type, chauffage, pieces, surface, prix, userId,dpe, ges, infos})
+      .insert(profilsTable)
+      .values({prenom, genre, age, departement, secondeNationalite})
       .returning();
 
     res.status(201).json(newFavorite[0]);
@@ -238,39 +181,40 @@ app.post("/api/annonces", async (req, res) => {
   }
 });
 
-// jointure favorites vers annonces-----------------------------------------------
-
-app.get("/api/favorites/:userId/annonces", async (req, res) => {
+// jointure favorites vers profils-----------------------------------------------
+/*
+app.get("/api/favorites/:userId/profils", async (req, res) => {
   try {
     const userId = String(req.params.userId);
 
-    // On récupère les annonces favorites + photo position 1
-    const annonces = await db
+    // On récupère les profils favorites + photo position 1
+    const profils = await db
       .select({
-        id: annoncesTable.id,
-        type: annoncesTable.type,
-        chauffage: annoncesTable.chauffage,
-        pieces: annoncesTable.pieces,
-        surface: annoncesTable.surface,
-        prix: annoncesTable.prix,
-        userId: annoncesTable.userId,
-        createdAt: annoncesTable.createdAt,
+        id: profilsTable.id,
+        type: profilsTable.type,
+        chauffage: profilsTable.chauffage,
+        pieces: profilsTable.pieces,
+        surface: profilsTable.surface,
+        prix: profilsTable.prix,
+        userId: profilsTable.userId,
+        createdAt: profilsTable.createdAt,
         image: photosTable.url, // photo principale
       })
       .from(favoritesTable)
-      .innerJoin(annoncesTable, eq(favoritesTable.annonceId, annoncesTable.id))
-      .leftJoin(photosTable, eq(photosTable.annonceId, annoncesTable.id)
+      .innerJoin(profilsTable, eq(favoritesTable.annonceId, profilsTable.id))
+      .leftJoin(photosTable, eq(photosTable.annonceId, profilsTable.id)
 )
       .where(eq(favoritesTable.userId, userId));
 
-    res.json(annonces);
+    res.json(profils);
   } catch (error) {
-    console.error("ERROR favorites annonces:", error);
+    console.error("ERROR favorites profils:", error);
     res.status(500).json({ error: error.message });
   }
 });
+*/
 //-----------photos------------------------------------
-
+/*
 app.get("/api/photos/all", async (req, res) => {
   try {
     const photos = await db.select().from(photosTable);
@@ -340,9 +284,9 @@ app.post("/api/photos/upload", upload.single("image"), async (req, res) => {
     res.status(500).json({ error: "Erreur serveur lors de l'upload" });
   }
 });
-
+*/
 //---------------user ---
-
+/*
 app.get("/api/users/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
@@ -353,14 +297,14 @@ app.get("/api/users/:userId", async (req, res) => {
       
     res.status(200).json(userByUserId);
   } catch (error) {
-    console.log("Error fetching the annonces", error);
+    console.log("Error fetching the profils", error);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
-
+*/
 //---------visites----
 
-
+/*
 app.get("/api/visits", async (req, res) => {
   try {
     let [statsRow] = await db.select().from(statsTable).limit(1);
@@ -386,7 +330,7 @@ app.get("/api/visits", async (req, res) => {
     res.status(500).json({ error: "Impossible de mettre à jour le compteur" });
   }
 });
-
+*/
 
 //********************************* */
 

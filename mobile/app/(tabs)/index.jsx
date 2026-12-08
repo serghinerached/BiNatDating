@@ -13,8 +13,8 @@ import { COLORS } from "../../constants/colors";
 const HomeScreen = () => {
   const router = useRouter();
 
-  const [annonces, setAnnonces] = useState([]);
-  const [annoncesFiltrees, setAnnoncesFiltrees] = useState([]);
+  const [profils, setprofils] = useState([]);
+  const [profilsFiltrees, setprofilsFiltrees] = useState([]);
   const [featuredAnnonce, setFeaturedAnnonce] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -43,13 +43,13 @@ const HomeScreen = () => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const response = await fetch(API_URL + "/annonces/all");
+      const response = await fetch(API_URL + "/profils/all");
       const result = await response.json();
-      const validAnnonces = result.filter((annonce) => annonce.valide === true);
-      console.log("validAnnonces : " + validAnnonces)
-      setAnnonces(validAnnonces);
-      setAnnoncesFiltrees(validAnnonces);
-      setFeaturedAnnonce(validAnnonces[0]);
+      const validprofils = result.filter((profils) => profils.valide === true);
+      console.log("validprofils : " + validprofils)
+      setprofils(validprofils);
+      setprofilsFiltrees(validprofils);
+      setFeaturedAnnonce(validprofils[0]);
     } catch (error) {
       console.log("Erreur loadData :", error);
     } finally {
@@ -73,7 +73,7 @@ const HomeScreen = () => {
   const applyFilters = (selectedFilters) => {
     setFilters(selectedFilters);
 
-    const filtered = annonces.filter(a => {
+    const filtered = profils.filter(a => {
       const piecesNum = Number(a.pieces); // s'assurer que c'est un nombre
 
       return (
@@ -89,7 +89,7 @@ const HomeScreen = () => {
       );
     });
 
-    setAnnoncesFiltrees(filtered);
+    setprofilsFiltrees(filtered);
   };
 
 
@@ -120,7 +120,7 @@ const HomeScreen = () => {
             <TouchableOpacity
               style={homeStyles.featuredCard}
               activeOpacity={0.9}
-              onPress={() => router.push(`/annonce/${featuredAnnonce.id}`)}
+            //  onPress={() => router.push(`/annonce/${featuredAnnonce.id}`)}
             >
               <View style={homeStyles.featuredImageContainer}>
                 <Image
@@ -186,19 +186,19 @@ const HomeScreen = () => {
               </View>
 
               <View style={{ flexDirection: 'row'}}>
-                <Text style={{ fontWeight:"bold",color:"white"}}>Annonces : </Text>
-                <Text style={{ fontWeight:"bold",color:"white"}}>{annoncesFiltrees.length}</Text>
+                <Text style={{ fontWeight:"bold",color:"white"}}>profils : </Text>
+                <Text style={{ fontWeight:"bold",color:"white"}}>{profilsFiltrees.length}</Text>
               </View>
             </View>
 
         </View>
 
         {/* RESULTATS */}
-        <View style={homeStyles.annoncesSection}>
-          {annoncesFiltrees.length > 0 ? (
+        <View style={homeStyles.profilsSection}>
+          {profilsFiltrees.length > 0 ? (
             <FlatList
-              data={annoncesFiltrees}
-              renderItem={({ item }) => <AnnonceCard annonce={item} />}
+              data={profilsFiltrees}
+              renderItem={({ item }) => <AnnonceCard profils={item} />}
               keyExtractor={(item) => item.id.toString()}
               numColumns={2}
               columnWrapperStyle={homeStyles.row}

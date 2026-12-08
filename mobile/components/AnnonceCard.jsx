@@ -1,18 +1,17 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { annonceCardStyles } from "../assets/styles/home.styles";
-import { API_URL } from "../constants/api";
 
-export default function RecipeCard({ annonce }) {
+export default function RecipeCard({ profils }) {
   const router = useRouter();
 
-  // URL de fallback si annonce.image est vide ou invalide
+  // URL de fallback si profils.image est vide ou invalide
   const [imageUri, setImageUri] = useState(
     require("../assets/images/default.png")
   );
-
+/*
   useEffect(() => {
     const fetchPhoto = async () => {
       try {
@@ -30,28 +29,28 @@ export default function RecipeCard({ annonce }) {
 
     fetchPhoto();
   }, [annonce.id]);
-
+*/
   //----------------------------------------------------
 
   return (
     <TouchableOpacity
       style={annonceCardStyles.container}
-      onPress={() => router.push(`/annonce/${annonce.id}`)}
+      onPress={() => router.push(`/profils/${profils.id}`)}
 
       activeOpacity={0.8}
     >
       <View
         style={[
           annonceCardStyles.imageContainer,
-          annonce.valide !== true && { backgroundColor: "yellow" },
+          profils.valide !== true && { backgroundColor: "yellow" },
         ]}
       >    
        
-        {annonce.valide !== true && ( 
+        {profils.valide !== true && ( 
           <Text style={{marginLeft:10,fontWeight:"bold",color:"red"}}>En cours</Text>    
         )}
         <Text style={annonceCardStyles.title} numberOfLines={1}>
-          {annonce.id} - {annonce.type}    {annonce.prix} €
+          {profils.id} - {profils.prenom}    {profils.age} ans
         </Text>
 
         <Image
@@ -64,17 +63,17 @@ export default function RecipeCard({ annonce }) {
 
       <View style={annonceCardStyles.content}>
         <View style={annonceCardStyles.footer}>
-          {annonce.surface && (
+          {profils.departement && (
             <View style={annonceCardStyles.superficieContainer}>
               <Text style={annonceCardStyles.superficeText}>
-                {annonce.surface} m²
+                {profils.departement}
               </Text>
             </View>
           )}
-          {annonce.pieces && (
+          {profils.secondeNationalite && (
             <View style={annonceCardStyles.piecesContainer}>
               <Text style={annonceCardStyles.piecesText}>
-                {annonce.pieces} pieces
+                {profils.secondeNationalite}
               </Text>
             </View>
           )}
