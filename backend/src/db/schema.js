@@ -7,6 +7,6 @@ export const profilsTable = pgTable("profils", {
   age: integer("age").notNull(),
   departement: text("departement").notNull(),
   secondeNationalite: text("seconde_nationalite").notNull(),
-  valide:boolean("valide").notNull(),
+  valide:boolean("valide").default(false),
 });
 
