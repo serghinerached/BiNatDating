@@ -1,6 +1,6 @@
 import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
 
-export const ProfilsTable = pgTable("profils", {
+export const profilsTable = pgTable("profils", {
   id: serial("id").primaryKey(),
   prenom: text("prenom").notNull(),
   genre: text("genre").notNull(),
