@@ -32,7 +32,7 @@ export default function RecipeCard({ profils }) {
 */
   //----------------------------------------------------
 
-  console.log("profils photos: " + profils.photos);
+  console.log("profils photos: " + profils.prenom + "-"+ profils.photos[0]) ;
 
   return (
     <TouchableOpacity
@@ -51,7 +51,7 @@ export default function RecipeCard({ profils }) {
         </Text>
 
         <Image
-          source={imageUri}
+          source={JSON.stringify(profils.photos).split(",")[0].repeat(1).replace(/[\[\]"]+/g, '') || require("../assets/images/default.png")}
           style={annonceCardStyles.image}
           contentFit="cover"
           transition={300}
