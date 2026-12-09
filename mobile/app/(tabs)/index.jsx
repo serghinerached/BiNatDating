@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
 import { homeStyles } from "../../assets/styles/home.styles";
 import AnnonceCard from "../../components/AnnonceCard.jsx";
 import BtnFilter from "../../components/btnFilter.jsx";
@@ -115,63 +115,40 @@ const HomeScreen = () => {
         <View style={homeStyles.welcomeSection}></View>
 
         {/* IMAGE EN-TETE */}
-        {featuredAnnonce && (
-          <View style={homeStyles.featuredSection}>
-            <TouchableOpacity
-              style={homeStyles.featuredCard}
-              activeOpacity={0.9}
-            //  onPress={() => router.push(`/annonce/${featuredAnnonce.id}`)}
-            >
-              <View style={homeStyles.featuredImageContainer}>
-                <Image
-                  source={require('../../assets/images/albi.jpg')}
-                  style={homeStyles.featuredImage}
-                  contentFit="cover"
-                  transition={500}
-                />
-                <View style={homeStyles.featuredOverlay}>
-                  <View style={homeStyles.featuredBadge}>
-                    <Text style={homeStyles.featuredBadgeText}>BiNatDating</Text>
-                  </View>
-                </View>
-              </View>
-            </TouchableOpacity>
-          </View>
-        )}
+            
+        <View style={homeStyles.featuredImageContainer}>
+          <Image
+            source={require('../../assets/images/coeur1.png')}
+             style={{
+              width: "100%",
+              height: "100%",
+            }}
+            contentFit="contain"
+          />
+            <View style={homeStyles.featuredBadge}>
+              <Text style={homeStyles.featuredBadgeText}>BiNatDating</Text>
+            </View>
+        </View>
 
         {/* FILTRES AFFICHÉS */}
         <View style={{ padding: 5, marginLeft: 10,flexDirection: 'row', flexWrap: 'wrap' }}>
 
-            <View style={{ width: '27%', marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Type</Text>
+            <View style={{ width: '12%', marginBottom: 8 }}>
+              <Text style={{ fontWeight: 'bold' }}>Age</Text>
               <Text>{filters.type}</Text>
             </View>
 
-            <View style={{ width: '23%', marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Chauffage</Text>
+            <View style={{ width: '27%', marginBottom: 8 }}>
+              <Text style={{ fontWeight: 'bold' }}>Département</Text>
               <Text>{filters.chauffage}</Text>
             </View>
 
-            <View style={{ width: '18%', marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Pièces</Text>
+            <View style={{ width: '22%', marginBottom: 8 }}>
+              <Text style={{ fontWeight: 'bold' }}>Nationalité</Text>
               <Text>{filters.pieces}</Text>
             </View>
 
-            <View style={{ width: '22%', marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Surface min</Text>
-              <Text>
-                {filters.surface}
-                {filters.surface && filters.surface !== "Tous" ? " m²" : ""}
-              </Text>
-            </View>
 
-            <View style={{ width: '25%',marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Prix max</Text>
-              <Text>
-                {filters.prix}
-                {filters.prix && filters.prix !== "Tous" ? " €" : ""}
-              </Text>
-            </View>
 
             {/* BOUTON FILTRER */}
             <BtnFilter
@@ -179,7 +156,7 @@ const HomeScreen = () => {
               onApply={applyFilters}
             />
 
-            <View style={{marginLeft: 37,borderWidth:1,padding: 5,backgroundColor:COLORS.primary,borderRadius:10}}>
+            <View style={{marginLeft: 15,borderWidth:1,padding: 5,backgroundColor:COLORS.primary,borderRadius:10}}>
               <View style={{ flexDirection: 'row'}}>
                 <Text style={{fontWeight:"bold",color:"white"}} >Visiteurs : </Text>
                 <Text style={{ fontWeight:"bold",color:"white"}}>{visites}</Text>

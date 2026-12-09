@@ -32,25 +32,22 @@ export default function RecipeCard({ profils }) {
 */
   //----------------------------------------------------
 
+  console.log("profils : " + profils.id + " - " + profils.prenom + " - " + profils.valide + " - " + profils.age);
+
   return (
     <TouchableOpacity
       style={annonceCardStyles.container}
       onPress={() => router.push(`/profils/${profils.id}`)}
-
       activeOpacity={0.8}
     >
-      <View
-        style={[
-          annonceCardStyles.imageContainer,
-          profils.valide !== true && { backgroundColor: "yellow" },
-        ]}
-      >    
+      <View style={[annonceCardStyles.imageContainer,profils.valide == true && { backgroundColor: "yellow" }]}>    
        
         {profils.valide !== true && ( 
           <Text style={{marginLeft:10,fontWeight:"bold",color:"red"}}>En cours</Text>    
         )}
+
         <Text style={annonceCardStyles.title} numberOfLines={1}>
-          {profils.id} - {profils.prenom}    {profils.age} ans
+          {profils.id} - {profils.prenom}                      {profils.age} ans
         </Text>
 
         <Image
@@ -62,7 +59,6 @@ export default function RecipeCard({ profils }) {
       </View>
 
       <View style={annonceCardStyles.content}>
-        <View style={annonceCardStyles.footer}>
           {profils.departement && (
             <View style={annonceCardStyles.superficieContainer}>
               <Text style={annonceCardStyles.superficeText}>
@@ -70,14 +66,22 @@ export default function RecipeCard({ profils }) {
               </Text>
             </View>
           )}
-          {profils.secondeNationalite && (
-            <View style={annonceCardStyles.piecesContainer}>
-              <Text style={annonceCardStyles.piecesText}>
-                {profils.secondeNationalite}
-              </Text>
-            </View>
-          )}
-        </View>
+        
+          <Image
+            style={{
+              width: 50,
+              height: 22,
+            }}
+            source={
+             profils.secondeNationalite === "Tunisienne"
+                ? require('../assets/images/franceTunisie.png')
+                : profils.secondeNationalite === "Marocaine"
+                ? require('../assets/images/franceMaroc.png')
+                : require('../assets/images/franceAlgerie.png')
+            }
+          />
+
+
       </View>
     </TouchableOpacity>
   );

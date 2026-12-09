@@ -43,11 +43,13 @@ export const homeStyles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 12,
   },
-  featuredImageContainer: {
-    height: 200,
-    backgroundColor: COLORS.primary,
-    position: "relative",
-  },
+    featuredImageContainer: {
+      height: 100,
+      marginBottom: 5,
+      justifyContent: "center",
+      alignItems: "center",
+      flexDirection: "row",
+    },
   featuredImage: {
     width: "100%",
     height: "100%",
@@ -62,8 +64,7 @@ export const homeStyles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
-    alignSelf: "flex-start",
-    textAlign:"right"
+   
   },
   featuredBadgeText: {
     color: COLORS.white,
@@ -96,7 +97,7 @@ export const homeStyles = StyleSheet.create({
     color: COLORS.white,
     fontWeight: "600",
   },
-  annoncesSection: {
+  profilsSection: {
     paddingHorizontal: 16,
     marginTop: 8,
   },
@@ -109,7 +110,7 @@ export const homeStyles = StyleSheet.create({
     color: COLORS.text,
     letterSpacing: -0.5,
   },
-  annoncesGrid: {
+  profilsGrid: {
     gap: 5,
   },
   row: {
@@ -214,6 +215,9 @@ export const annonceCardStyles = StyleSheet.create({
   },
   content: {
     padding: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   title: {
     fontSize: 12,

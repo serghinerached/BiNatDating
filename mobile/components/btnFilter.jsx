@@ -68,7 +68,7 @@ const BtnFilter = ({ initialFilters, onApply }) => {
 const styles = StyleSheet.create({
   button: {
     backgroundColor: '#000',
-    padding: 12,
+    padding: 5,
     borderRadius: 6,
     alignSelf: 'flex-start',
   },
