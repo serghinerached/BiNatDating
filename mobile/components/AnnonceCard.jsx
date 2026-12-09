@@ -31,16 +31,15 @@ export default function RecipeCard({ profils }) {
   }, [annonce.id]);
 */
   //----------------------------------------------------
-
-  console.log("profils photos: " + profils.prenom + "-"+ profils.photos[0]) ;
+  console.log("profils photos: " + profils.prenom ) ;
 
   return (
-    <TouchableOpacity
-      style={annonceCardStyles.container}
+    <TouchableOpacity style={annonceCardStyles.container}
       onPress={() => router.push(`/profils/${profils.id}`)}
       activeOpacity={0.8}
     >
-      <View style={[annonceCardStyles.imageContainer,profils.valide == true && { backgroundColor: "yellow" }]}>    
+      <View style={[annonceCardStyles.imageContainer]}>
+    {/*  <View style={[annonceCardStyles.imageContainer,profils.valide == true && { backgroundColor: "yellow" }]}>   */} 
        
         {profils.valide !== true && ( 
           <Text style={{marginLeft:10,fontWeight:"bold",color:"red"}}>En cours</Text>    
@@ -59,19 +58,11 @@ export default function RecipeCard({ profils }) {
       </View>
 
       <View style={annonceCardStyles.content}>
-          {profils.departement && (
-            <View style={annonceCardStyles.superficieContainer}>
-              <Text style={annonceCardStyles.superficeText}>
-                {profils.departement}
-              </Text>
-            </View>
-          )}
+          <Text style={annonceCardStyles.departementText}>
+            {profils.departement}
+          </Text>
         
-          <Image
-            style={{
-              width: 50,
-              height: 22,
-            }}
+          <Image style={{width: 50,height: 20,marginTop:17 }}
             source={
              profils.secondeNationalite === "Tunisienne"
                 ? require('../assets/images/franceTunisie.png')

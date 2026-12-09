@@ -43,13 +43,14 @@ export const homeStyles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 12,
   },
-    featuredImageContainer: {
-      height: 100,
-      marginBottom: 5,
-      justifyContent: "center",
-      alignItems: "center",
-      flexDirection: "row",
-    },
+  featuredImageContainer: {
+    height: 100,
+    marginBottom: 5,
+    justifyContent: "flex-start",
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+  },
   featuredImage: {
     width: "100%",
     height: "100%",
@@ -242,11 +243,11 @@ export const annonceCardStyles = StyleSheet.create({
     alignItems: "left",
     marginTop: 15,
   },
-  superficeText: {
+  departementText: {
     fontSize: 11,
     color: COLORS.text,
     fontWeight: "500",
-  //  marginTop: 50,
+    marginTop: 15,
   },
   piecesContainer: {
     flexDirection: "row",

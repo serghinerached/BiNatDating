@@ -92,8 +92,10 @@ const HomeScreen = () => {
     setprofilsFiltrees(filtered);
   };
 
+    console.log("----index.jsx----");
 
-  // ---------------------------------------
+
+  //************************************************* */
 
   if (loading && !refreshing) return <LoadingSpinner message="Chargement en cours..." />;
 
@@ -109,27 +111,40 @@ const HomeScreen = () => {
           />
         }
         contentContainerStyle={homeStyles.scrollContent}
-      >
-
-        {/* ESPACE DU HAUT */}
-        <View style={homeStyles.welcomeSection}></View>
+      >       
 
         {/* IMAGE EN-TETE */}
             
-        <View style={homeStyles.featuredImageContainer}>
-          <Image
-            source={require('../../assets/images/coeur1.png')}
-             style={{
-              width: "100%",
-              height: "100%",
-            }}
-            contentFit="contain"
-          />
-            <View style={homeStyles.featuredBadge}>
+        <View style={[homeStyles.featuredImageContainer, { height: undefined, minHeight: 100 }]}>
+          <View style={{ alignItems: "center" }}>
+            <Image
+              source={require('../../assets/images/coeur1.png')}
+              style={{ width: 120, height: 120 }}
+              contentFit="contain"
+            />
+
+            <View
+              style={[
+                homeStyles.featuredBadge,
+                { position: "relative", top: 0, left: 0, right: 0, bottom: 0, marginTop: -10 },
+              ]}
+            >
               <Text style={homeStyles.featuredBadgeText}>BiNatDating</Text>
             </View>
-        </View>
+          </View>
 
+          <View style={{ borderWidth: 1, padding: 5, backgroundColor: COLORS.primary, borderRadius: 10, marginLeft: 100 }}>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={{ fontWeight: "bold", color: "white" }}>Visiteurs : </Text>
+              <Text style={{ fontWeight: "bold", color: "white" }}>{visites}</Text>
+            </View>
+
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={{ fontWeight: "bold", color: "white" }}>profils : </Text>
+              <Text style={{ fontWeight: "bold", color: "white" }}>{profilsFiltrees.length}</Text>
+            </View>
+          </View>
+        </View>
         {/* FILTRES AFFICHÉS */}
         <View style={{ padding: 5, marginLeft: 10,flexDirection: 'row', flexWrap: 'wrap' }}>
 
@@ -156,17 +171,6 @@ const HomeScreen = () => {
               onApply={applyFilters}
             />
 
-            <View style={{marginLeft: 15,borderWidth:1,padding: 5,backgroundColor:COLORS.primary,borderRadius:10}}>
-              <View style={{ flexDirection: 'row'}}>
-                <Text style={{fontWeight:"bold",color:"white"}} >Visiteurs : </Text>
-                <Text style={{ fontWeight:"bold",color:"white"}}>{visites}</Text>
-              </View>
-
-              <View style={{ flexDirection: 'row'}}>
-                <Text style={{ fontWeight:"bold",color:"white"}}>profils : </Text>
-                <Text style={{ fontWeight:"bold",color:"white"}}>{profilsFiltrees.length}</Text>
-              </View>
-            </View>
 
         </View>
 

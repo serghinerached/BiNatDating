@@ -17,7 +17,7 @@ const TabsLayout = () => {
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.textLight,
         tabBarStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: "black",
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
           paddingBottom: 8,
@@ -34,7 +34,7 @@ const TabsLayout = () => {
         name="index"
         options={{
           title: "Accueil",
-          tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={"white"} />,
         }}
       />
       <Tabs.Screen
