@@ -8,6 +8,6 @@ export const profilsTable = pgTable("profils", {
   departement: text("departement").notNull(),
   secondeNationalite: text("seconde_nationalite").notNull(),
   valide:boolean("valide").default(false),
-  photo: text("photo"),
+  photos: text("photos").array(),
 });
 

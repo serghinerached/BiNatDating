@@ -32,7 +32,7 @@ export default function RecipeCard({ profils }) {
 */
   //----------------------------------------------------
 
-  console.log("profils : " + profils.id + " - " + profils.prenom + " - " + profils.valide + " - " + profils.age);
+  console.log("profils photos: " + profils.photos);
 
   return (
     <TouchableOpacity
