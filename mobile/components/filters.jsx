@@ -2,44 +2,45 @@ import { Text, View } from 'react-native';
 import SimpleSelect from './simpleSelect';
 
 const Filters = ({ filters, onChange }) => {
+  console.log('Filters :', filters);
   return (
     <View style={{ paddingHorizontal: 20,marginBottom:10 }}>
       <View style={{ flexDirection: 'row',gap:45}}>
-        <Text>Type </Text>
+        <Text>Age </Text>
         <SimpleSelect
-          options={['Tous', 'Maison', 'Appartement']}
-          value={filters.type}
+          options={['Tous', '20', '30']}
+          value={filters.age}
           onChange={(value) =>
-            onChange({ ...filters, type: value })
+            onChange({ ...filters, age: value })
           }
         />
       </View>
 
-       {/* Chauffage */}
+       {/* Departement */}
       <View style={{ flexDirection: 'row',gap:11}}>
-        <Text>Chauffage </Text>
+        <Text>Departement </Text>
         <SimpleSelect
-          options={['Tous', 'Gaz', 'Fioul','Electrique','PAC','Autre']}
-          value={filters.chauffage}
+          options={['Tous', 'Aude', 'Aveyron','Haute-Garonne','Paris','Tarn']}
+          value={filters.departement}
           onChange={(value) =>
-            onChange({ ...filters, chauffage: value })
+            onChange({ ...filters, departement: value })
           }        
         />
       </View>
 
       {/* Pieces */}
       <View style={{ flexDirection: 'row',gap:32}}>
-        <Text>Pieces  </Text>
+        <Text>2de Nationalité  </Text>
         <SimpleSelect
-          options={['Tous', '1', '2','3','4','5','6','7','+7']}
-          value={filters.pieces}
+          options={['Tous', 'Algerienne', 'Marocaine','Tunisienne']}
+          value={filters.secondeNationalite}
           onChange={(value) =>
-            onChange({ ...filters, pieces: value })
+            onChange({ ...filters, secondeNationalite: value })
           }        
         />
       </View>
 
-       {/* surface */}
+       {/* statut
       <View style={{ flexDirection: 'row',gap:3}}>
         <Text>Surface min </Text>
         <SimpleSelect
@@ -50,19 +51,7 @@ const Filters = ({ filters, onChange }) => {
           }        
         />
       </View>
-
-      {/* prix */}
-      <View style={{ flexDirection: 'row',gap:25}}>
-        <Text>Prix max </Text>
-        <SimpleSelect
-          options={['Tous', '50 000', '100 000','150 000','250 000','300 000','+300 000']}
-          value={filters.prix}
-          onChange={(value) =>
-            onChange({ ...filters, prix: value })
-          }        
-        />
-      </View>
-
+ */}
     </View>
   );
 };

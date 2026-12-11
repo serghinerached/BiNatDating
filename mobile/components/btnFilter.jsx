@@ -8,7 +8,8 @@ import {
 } from 'react-native';
 import Filters from './filters.jsx';
 
-const BtnFilter = ({ initialFilters, onApply }) => {
+const BtnFilter = ({ mode, initialFilters, onApply }) => {
+  console.log('BtnFilter initialFilters :', initialFilters);
   const [visible, setVisible] = useState(false);
 
   // État local temporaire (tant que le popup est ouvert)

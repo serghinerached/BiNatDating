@@ -29,41 +29,43 @@ const SignInScreen = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  //--------------------------
+
   const handleSignIn = async () => {
     console.log("KEY:", process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY);
-  if (!email || !password) {
-    Alert.alert("Error", "Please fill in all fields");
-    return;
-  }
-
-  if (!isLoaded) return;
-
-  setLoading(true);
-
-  try {
-    const signInAttempt = await signIn.create({
-      identifier: email,
-      password,
-    });
-
-    // ✅ CAS 1 : login direct (sans 2FA)
-    if (signInAttempt.status === "complete") {
-      await setActive({ session: signInAttempt.createdSessionId });
+    if (!email || !password) {
+      Alert.alert("Error", "Please fill in all fields");
       return;
     }
 
+    if (!isLoaded) return;
 
-    Alert.alert("Error", "Unexpected sign in state");
-    console.error(signInAttempt);
-  } catch (err) {
-    Alert.alert("Error", err.errors?.[0]?.message || "Sign in failed");
-    console.error(JSON.stringify(err, null, 2));
-  } finally {
-    setLoading(false);
-  }
-};
+    setLoading(true);
 
+    try {
+      const signInAttempt = await signIn.create({
+        identifier: email,
+        password,
+      });
 
+      // ✅ CAS 1 : login direct (sans 2FA)
+      if (signInAttempt.status === "complete") {
+        await setActive({ session: signInAttempt.createdSessionId });
+        return;
+      }
+
+      Alert.alert("Error", "Unexpected sign in state");
+      console.error(signInAttempt);
+    } catch (err) {
+      Alert.alert("Error", err.errors?.[0]?.message || "Sign in failed");
+      console.error(JSON.stringify(err, null, 2));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  //*****************************************
+  
   return (
     <View style={authStyles.container}>
       <KeyboardAvoidingView

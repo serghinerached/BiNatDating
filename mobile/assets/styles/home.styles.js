@@ -45,7 +45,7 @@ export const homeStyles = StyleSheet.create({
   },
   featuredImageContainer: {
     height: 100,
-    marginBottom: 5,
+    marginBottom: 20,
     justifyContent: "flex-start",
     alignItems: "center",
     flexDirection: "row",

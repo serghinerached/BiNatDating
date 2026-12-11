@@ -1,17 +1,19 @@
+import { useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
+import { FlatList, Modal, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { homeStyles } from "../../assets/styles/home.styles";
 import AnnonceCard from "../../components/AnnonceCard.jsx";
-import BtnFilter from "../../components/btnFilter.jsx";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import { API_URL } from "../../constants/api";
 import { COLORS } from "../../constants/colors";
 
+
 const HomeScreen = () => {
   const router = useRouter();
+  const { user } = useUser();  
 
   const [profils, setprofils] = useState([]);
   const [profilsFiltrees, setprofilsFiltrees] = useState([]);
@@ -21,16 +23,25 @@ const HomeScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
 
   const [filters, setFilters] = useState({
-    type: 'Tous',
-    chauffage: 'Tous',
-    pieces: 'Tous',
-    surface: 'Tous',
-    prix: 'Tous'
+    age: 'Tous',
+    departement: 'Tous',
+    secondeNationalite: 'Tous',
+    statut: 'Tous',
   });
-
   const [visites, setVisites] = useState(0);
 
- const loadStats = async () => {
+  // Filtre en cours d'édition dans le modal : "age" | "departement" | "secondeNationalite" | null
+  const [activeFilter, setActiveFilter] = useState(null);
+
+  const TITRES = {
+    age: "Âge",
+    departement: "Département",
+    secondeNationalite: "Nationalité",
+  };
+
+  //----------------------------
+
+  const loadStats = async () => {
     try {
       const statsResponse = await fetch(API_URL + "/visits");
       const stats = await statsResponse.json();
@@ -40,15 +51,25 @@ const HomeScreen = () => {
     }
   };
 
+  //-----------------------------
+
+  // Applique tous les filtres actifs sur une liste de profils
+  const filterProfils = (list, f) =>
+    list.filter(
+      (p) =>
+        (f.age === "Tous" || String(p.age) === f.age) &&
+        (f.departement === "Tous" || p.departement === f.departement) &&
+        (f.secondeNationalite === "Tous" || p.secondeNationalite === f.secondeNationalite)
+    );
+
   const loadData = async () => {
     try {
       setLoading(true);
       const response = await fetch(API_URL + "/profils/all");
       const result = await response.json();
       const validprofils = result.filter((profils) => profils.valide === true);
-      console.log("validprofils : " + validprofils)
       setprofils(validprofils);
-      setprofilsFiltrees(validprofils);
+      setprofilsFiltrees(filterProfils(validprofils, filters));
       setFeaturedAnnonce(validprofils[0]);
     } catch (error) {
       console.log("Erreur loadData :", error);
@@ -57,11 +78,15 @@ const HomeScreen = () => {
     }
   };
 
+  //----------------------------------
+
   const onRefresh = async () => {
     setRefreshing(true);
     await loadData();
     setRefreshing(false);
   };
+
+  //---------------------
 
   useEffect(() => {
     loadData();
@@ -70,29 +95,33 @@ const HomeScreen = () => {
 
   // ---------------------------------------
 
-  const applyFilters = (selectedFilters) => {
-    setFilters(selectedFilters);
+  // Ouvre le modal pour un seul filtre
+  const openFilter = (mode) => {
+  //  setTempValue(filters[mode]);
+    setActiveFilter(mode);
+  };
+ //----------------------------
 
-    const filtered = profils.filter(a => {
-      const piecesNum = Number(a.pieces); // s'assurer que c'est un nombre
-
-      return (
-        (selectedFilters.type === "Tous" || a.type === selectedFilters.type) &&
-        (selectedFilters.chauffage === "Tous" || a.chauffage === selectedFilters.chauffage) &&
-        (
-          selectedFilters.pieces === "Tous" ||
-          (selectedFilters.pieces === "+7" && piecesNum >= 7) ||
-          (selectedFilters.pieces !== "+7" && piecesNum === Number(selectedFilters.pieces))
-        ) &&
-        (selectedFilters.surface === "Tous" || a.surface >= Number(selectedFilters.surface)) &&
-        (selectedFilters.prix === "Tous" || a.prix <= Number(selectedFilters.prix))
-      );
-    });
-
-    setprofilsFiltrees(filtered);
+  // Applique directement la valeur cliquée et ferme le modal
+  const selectValue = (value) => {
+    const next = { ...filters, [activeFilter]: value };
+    setFilters(next);
+    setprofilsFiltrees(filterProfils(profils, next));
+    setActiveFilter(null);
   };
 
-    console.log("----index.jsx----");
+  // Valeurs proposées : "Tous" + valeurs distinctes présentes dans les profils
+  const options = activeFilter
+    ? [
+        "Tous",
+        ...[...new Set(profils.map((p) => p[activeFilter]).filter((v) => v != null))]
+          .sort((a, b) => (a > b ? 1 : -1))
+          .map(String),
+      ]
+    : [];
+
+  console.log("----index.jsx----");
+  console.log("user.id :", user?.id);
 
 
   //************************************************* */
@@ -122,11 +151,10 @@ const HomeScreen = () => {
               style={{ width: 120, height: 120 }}
               contentFit="contain"
             />
-
             <View
               style={[
                 homeStyles.featuredBadge,
-                { position: "relative", top: 0, left: 0, right: 0, bottom: 0, marginTop: -10 },
+                { position: "relative", top: 0, left: 0, right: 0, bottom: 0, marginTop: -30 },
               ]}
             >
               <Text style={homeStyles.featuredBadgeText}>BiNatDating</Text>
@@ -145,32 +173,81 @@ const HomeScreen = () => {
             </View>
           </View>
         </View>
+
         {/* FILTRES AFFICHÉS */}
         <View style={{ padding: 5, marginLeft: 10,flexDirection: 'row', flexWrap: 'wrap' }}>
 
-            <View style={{ width: '12%', marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Age</Text>
-              <Text>{filters.type}</Text>
+          {/* AGE */} 
+          <View style={{ width: '15%', marginBottom: 8 }}>
+            <TouchableOpacity style={styles.button}
+              onPress={() => openFilter("age")}
+            >
+              <Text style={styles.buttonText}>Age</Text>
+            </TouchableOpacity>
+            <Text>{filters.age}</Text>
+          </View>
+
+          {/* DEPARTEMENT */} 
+          <View style={{ width: '29%', marginBottom: 8 }}>
+          <TouchableOpacity style={styles.button}
+            onPress={() => openFilter("departement")}
+          >
+            <Text style={styles.buttonText}>Département</Text>
+          </TouchableOpacity>
+          <Text>{filters.departement}</Text>
+          </View>
+
+          
+          {/* NATIONALITÉ */} 
+          <View style={{ width: '31%', marginBottom: 8 }}>
+          <TouchableOpacity style={styles.button}
+            onPress={() => openFilter("secondeNationalite")}
+          >
+            <Text style={styles.buttonText}>2de Nationalité</Text>
+          </TouchableOpacity>
+          <Text>{filters.secondeNationalite}</Text>
+          </View>
+
+           {/* STATUT */} 
+          <View style={{ width: '25%', marginBottom: 8 }}>
+          <TouchableOpacity style={styles.button}
+            onPress={() => {
+              null;
+            }}
+          >
+            <Text style={styles.buttonText}>Statut</Text>
+          </TouchableOpacity>
+          <Text>{filters.statut}</Text>
+          </View>
+
+          {/* Popup : un seul filtre à la fois */}
+          <Modal visible={activeFilter !== null} transparent animationType="slide" >
+            <View style={styles.overlay}>
+              <View style={styles.popup}>
+                <Text style={styles.title}>{TITRES[activeFilter]}</Text>
+
+                {/* Contenu du popup */}
+                <ScrollView style={{ maxHeight: 300 }}>
+                  {options.map((opt) => (
+                    <TouchableOpacity
+                      key={opt}
+                      onPress={() => selectValue(opt)}
+                      style={{ paddingVertical: 12, paddingHorizontal: 20 }}
+                    >
+                      <Text style={{ fontWeight: filters[activeFilter] === opt ? '700' : '400' }}>{opt}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+
+                {/* Actions */}
+                <View style={[styles.actions, { justifyContent: 'center' }]}>
+                  <TouchableOpacity onPress={() => setActiveFilter(null)}>
+                    <Text>Fermer</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
-
-            <View style={{ width: '27%', marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Département</Text>
-              <Text>{filters.chauffage}</Text>
-            </View>
-
-            <View style={{ width: '22%', marginBottom: 8 }}>
-              <Text style={{ fontWeight: 'bold' }}>Nationalité</Text>
-              <Text>{filters.pieces}</Text>
-            </View>
-
-
-
-            {/* BOUTON FILTRER */}
-            <BtnFilter
-              initialFilters={filters}
-              onApply={applyFilters}
-            />
-
+          </Modal>
 
         </View>
 
@@ -199,5 +276,44 @@ const HomeScreen = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  button: {
+    backgroundColor: '#000',
+    padding: 5,
+    borderRadius: 6,
+    alignSelf: 'flex-start',
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+ overlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0,0,0,0.4)',
+  justifyContent: 'center', // 👈 au lieu de flex-end
+  alignItems: 'center',
+}
+,
+  popup: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius:16,
+    borderBottomLeftRadius:16,
+    paddingBottom: 20,
+    minWidth: 260,
+  },
+  title: {
+    padding: 20,
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+});
 
 export default HomeScreen;
