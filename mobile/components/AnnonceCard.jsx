@@ -51,7 +51,7 @@ export default function RecipeCard({ profils }) {
         </Text>
 
         <Image
-          source={JSON.stringify(profils.photos).split(",")[0].repeat(1).replace(/[\[\]"]+/g, '') || require("../assets/images/default.png")}
+          source={null /*JSON.stringify(profils.photos).split(",")[0].repeat(1).replace(/[\[\]"]+/g, '') || require("../assets/images/default.png")*/}
           style={annonceCardStyles.image}
           contentFit="cover"
           transition={300}

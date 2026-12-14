@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/clerk-expo";
-import { Ionicons } from "@expo/vector-icons";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -37,6 +37,7 @@ const HomeScreen = () => {
     age: "Âge",
     departement: "Département",
     secondeNationalite: "Nationalité",
+    statut: "statut"
   };
 
   //----------------------------
@@ -111,7 +112,7 @@ const HomeScreen = () => {
   };
 
   // Valeurs proposées : "Tous" + valeurs distinctes présentes dans les profils
-  const options = activeFilter
+  var options = activeFilter
     ? [
         "Tous",
         ...[...new Set(profils.map((p) => p[activeFilter]).filter((v) => v != null))]
@@ -119,6 +120,10 @@ const HomeScreen = () => {
           .map(String),
       ]
     : [];
+
+  const optionsAge = ["Tous","18-23","24-30","31-35","36-40","41-45","46-50","51-55","56-60"];
+  const optionsDepartement = ["Tous","Ariege","Aude","Aveyron","Haute-Garonne","Paris","Tarn","Var","Vaucluse"]
+  const optionsSecondeNationalite = ["Algerienne","Marocaine","Tunisienne"]
 
   console.log("----index.jsx----");
   console.log("user.id :", user?.id);
@@ -161,7 +166,7 @@ const HomeScreen = () => {
             </View>
           </View>
 
-          <View style={{ borderWidth: 1, padding: 5, backgroundColor: COLORS.primary, borderRadius: 10, marginLeft: 100 }}>
+          <View style={{ borderWidth: 1, padding: 5, backgroundColor: COLORS.primary, borderRadius: 10, marginLeft: 100,marginTop:70 }}>
             <View style={{ flexDirection: 'row' }}>
               <Text style={{ fontWeight: "bold", color: "white" }}>Visiteurs : </Text>
               <Text style={{ fontWeight: "bold", color: "white" }}>{visites}</Text>
@@ -189,36 +194,42 @@ const HomeScreen = () => {
 
           {/* DEPARTEMENT */} 
           <View style={{ width: '29%', marginBottom: 8 }}>
-          <TouchableOpacity style={styles.button}
-            onPress={() => openFilter("departement")}
-          >
-            <Text style={styles.buttonText}>Département</Text>
-          </TouchableOpacity>
-          <Text>{filters.departement}</Text>
+            <TouchableOpacity style={styles.button}
+              onPress={() => openFilter("departement")}
+            >
+              <Text style={styles.buttonText}>Département</Text>
+            </TouchableOpacity>
+            <Text>{filters.departement}</Text>
           </View>
 
           
           {/* NATIONALITÉ */} 
           <View style={{ width: '31%', marginBottom: 8 }}>
-          <TouchableOpacity style={styles.button}
-            onPress={() => openFilter("secondeNationalite")}
-          >
-            <Text style={styles.buttonText}>2de Nationalité</Text>
-          </TouchableOpacity>
-          <Text>{filters.secondeNationalite}</Text>
+            <TouchableOpacity style={styles.button}
+              onPress={() => openFilter("secondeNationalite")}
+            >
+              <Text style={styles.buttonText}>2de Nationalité</Text>
+            </TouchableOpacity>
+            <Text>{filters.secondeNationalite}</Text>
           </View>
 
            {/* STATUT */} 
-          <View style={{ width: '25%', marginBottom: 8 }}>
-          <TouchableOpacity style={styles.button}
-            onPress={() => {
-              null;
-            }}
-          >
-            <Text style={styles.buttonText}>Statut</Text>
-          </TouchableOpacity>
-          <Text>{filters.statut}</Text>
+          <View style={{ width: '25%', marginBottom: 8,flexDirection:"row" }}>
+            <View>
+              <TouchableOpacity style={styles.button}
+                onPress={() => {
+                  null;
+                }}
+              >
+                <Text style={styles.buttonText}>Statut</Text>
+              </TouchableOpacity>
+              <Text>{filters.statut}</Text>
+            </View>
+            <View>
+              <AntDesign name="like" size={25} color="red" />
+            </View>
           </View>
+
 
           {/* Popup : un seul filtre à la fois */}
           <Modal visible={activeFilter !== null} transparent animationType="slide" >
@@ -226,8 +237,12 @@ const HomeScreen = () => {
               <View style={styles.popup}>
                 <Text style={styles.title}>{TITRES[activeFilter]}</Text>
 
-                {/* Contenu du popup */}
+                {/* Contenu du popup depend du filtre voulu (activeFilter) */}
                 <ScrollView style={{ maxHeight: 300 }}>
+                  {activeFilter == "age" ? options = optionsAge 
+                    : activeFilter == "departement" ? options = optionsDepartement 
+                    : activeFilter == "secondeNationalite" ? options = optionsSecondeNationalite
+                    : options = options}
                   {options.map((opt) => (
                     <TouchableOpacity
                       key={opt}
@@ -237,6 +252,9 @@ const HomeScreen = () => {
                       <Text style={{ fontWeight: filters[activeFilter] === opt ? '700' : '400' }}>{opt}</Text>
                     </TouchableOpacity>
                   ))}
+                  
+
+
                 </ScrollView>
 
                 {/* Actions */}

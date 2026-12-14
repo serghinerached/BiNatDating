@@ -13,6 +13,6 @@ export const profilsTable = pgTable("profils", {
   jesuislikepar: text("jesuislikepar"),
   matches: text("matches"),
   blockepar : text("blockepar"),
-  email: text(email)
+  email: text("email")
 });
 
