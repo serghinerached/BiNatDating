@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/clerk-expo";
-import { AntDesign, Ionicons } from "@expo/vector-icons";
+import { AntDesign, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -14,10 +14,14 @@ import { COLORS } from "../../constants/colors";
 const HomeScreen = () => {
   const router = useRouter();
   const { user } = useUser();  
+  const myUserId = user?.id;
+  const myUserUserName = user?.username;
+  const myUserEmail = user?.primaryEmailAddress.emailAddress;
 
   const [profils, setprofils] = useState([]);
   const [profilsFiltrees, setprofilsFiltrees] = useState([]);
-  const [featuredAnnonce, setFeaturedAnnonce] = useState(null);
+  const [myProfil, setMyProfil] = useState(null);
+  const [nbProfilsTotal,setNbProfilsTotal] = useState(0)
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -37,7 +41,7 @@ const HomeScreen = () => {
     age: "Âge",
     departement: "Département",
     secondeNationalite: "Nationalité",
-    statut: "statut"
+    statut: "Statut"
   };
 
   //----------------------------
@@ -54,24 +58,45 @@ const HomeScreen = () => {
 
   //-----------------------------
 
+  // Vérifie si un champ du type "3,4" contient exactement l'id donné
+  const contientId = (champ, id) =>
+    id != null &&
+    String(champ ?? "").split(",").map((s) => s.trim()).includes(String(id));
+
+  //---------------------  
+
   // Applique tous les filtres actifs sur une liste de profils
-  const filterProfils = (list, f) =>
-    list.filter(
+  const filterProfils = (list, f) => {
+    const me = list.find((p) => p.email === myUserEmail);
+
+    return list.filter(
       (p) =>
         (f.age === "Tous" || String(p.age) === f.age) &&
         (f.departement === "Tous" || p.departement === f.departement) &&
-        (f.secondeNationalite === "Tous" || p.secondeNationalite === f.secondeNationalite)
+        (f.secondeNationalite === "Tous" || p.secondeNationalite === f.secondeNationalite) &&
+        (f.statut !== "Je suis liké" || contientId(p.jailike, myProfil?.id)) &&
+        (f.statut !== "J'ai liké" || contientId(p.jesuislikepar, myProfil?.id))
+     //   (f.statut !== "Mes matchés" || contientId(p.matches, myProfil?.id))
     );
+  };
+
+  //--------------------------
 
   const loadData = async () => {
     try {
       setLoading(true);
       const response = await fetch(API_URL + "/profils/all");
       const result = await response.json();
-      const validprofils = result.filter((profils) => profils.valide === true);
+      var validprofils = result.filter((profils) => profils.valide === true);
+      // recup nb profils valides
+      setNbProfilsTotal(validprofils.length)
+      // recup mon profil
+      const myProfilByEmail = validprofils.find((p) => p.email === myUserEmail);
+      setMyProfil(myProfilByEmail);
+      // recup profils different mon genre
+      validprofils = validprofils.filter((profils) => profils.genre != myProfilByEmail.genre);
       setprofils(validprofils);
       setprofilsFiltrees(filterProfils(validprofils, filters));
-      setFeaturedAnnonce(validprofils[0]);
     } catch (error) {
       console.log("Erreur loadData :", error);
     } finally {
@@ -109,25 +134,25 @@ const HomeScreen = () => {
     setFilters(next);
     setprofilsFiltrees(filterProfils(profils, next));
     setActiveFilter(null);
-  };
-
-  // Valeurs proposées : "Tous" + valeurs distinctes présentes dans les profils
-  var options = activeFilter
-    ? [
-        "Tous",
-        ...[...new Set(profils.map((p) => p[activeFilter]).filter((v) => v != null))]
-          .sort((a, b) => (a > b ? 1 : -1))
-          .map(String),
-      ]
-    : [];
+  }; 
 
   const optionsAge = ["Tous","18-23","24-30","31-35","36-40","41-45","46-50","51-55","56-60"];
-  const optionsDepartement = ["Tous","Ariege","Aude","Aveyron","Haute-Garonne","Paris","Tarn","Var","Vaucluse"]
-  const optionsSecondeNationalite = ["Algerienne","Marocaine","Tunisienne"]
+  const optionsDepartement = ["Tous","Ariege","Aude","Aveyron","Haute-Garonne","Paris","Tarn","Var","Vaucluse"];
+  const optionsSecondeNationalite = ["Tous","Algerienne","Marocaine","Tunisienne"];
+  const optionsStatut = ["Tous","J'ai liké","Je suis liké","Mes matchés","Mes bloqués","Pas de likes"];
+  const options =
+  activeFilter === "age" ? optionsAge
+  : activeFilter === "departement" ? optionsDepartement
+  : activeFilter === "secondeNationalite" ? optionsSecondeNationalite
+  : activeFilter === "statut" ? optionsStatut
+  : [];
 
+  //const myProfil = profils.find((p) => p.email === myUserEmail);
+
+  console.log("");
   console.log("----index.jsx----");
-  console.log("user.id :", user?.id);
-
+  console.log("myUser id/username/email : ", myUserId + " / " + myUserUserName + " / " + myUserEmail);
+  console.log("myProfil id/genre : " + myProfil?.id + " / " + myProfil?.prenom + " / " + myProfil?.genre)
 
   //************************************************* */
 
@@ -149,7 +174,7 @@ const HomeScreen = () => {
 
         {/* IMAGE EN-TETE */}
             
-        <View style={[homeStyles.featuredImageContainer, { height: undefined, minHeight: 100 }]}>
+        <View style={[homeStyles.featuredImageContainer, { height: undefined, minHeight: 100,borderWidth: 1 }]}>
           <View style={{ alignItems: "center" }}>
             <Image
               source={require('../../assets/images/coeur1.png')}
@@ -166,14 +191,17 @@ const HomeScreen = () => {
             </View>
           </View>
 
-          <View style={{ borderWidth: 1, padding: 5, backgroundColor: COLORS.primary, borderRadius: 10, marginLeft: 100,marginTop:70 }}>
+          <View style={{ borderWidth: 1, padding: 5, backgroundColor: COLORS.primary, borderRadius: 10, marginLeft: 100 }}>
             <View style={{ flexDirection: 'row' }}>
               <Text style={{ fontWeight: "bold", color: "white" }}>Visiteurs : </Text>
               <Text style={{ fontWeight: "bold", color: "white" }}>{visites}</Text>
             </View>
-
             <View style={{ flexDirection: 'row' }}>
               <Text style={{ fontWeight: "bold", color: "white" }}>profils : </Text>
+              <Text style={{ fontWeight: "bold", color: "white" }}>{nbProfilsTotal}</Text>
+            </View>
+             <View style={{ flexDirection: 'row' }}>
+              <Text style={{ fontWeight: "bold", color: "white" }}>Trouvés : </Text>
               <Text style={{ fontWeight: "bold", color: "white" }}>{profilsFiltrees.length}</Text>
             </View>
           </View>
@@ -183,20 +211,16 @@ const HomeScreen = () => {
         <View style={{ padding: 5, marginLeft: 10,flexDirection: 'row', flexWrap: 'wrap' }}>
 
           {/* AGE */} 
-          <View style={{ width: '15%', marginBottom: 8 }}>
-            <TouchableOpacity style={styles.button}
-              onPress={() => openFilter("age")}
-            >
+          <View style={{ width: '13%', marginBottom: 5 }}>
+            <TouchableOpacity style={styles.button} onPress={() => openFilter("age")} >
               <Text style={styles.buttonText}>Age</Text>
             </TouchableOpacity>
             <Text>{filters.age}</Text>
           </View>
 
           {/* DEPARTEMENT */} 
-          <View style={{ width: '29%', marginBottom: 8 }}>
-            <TouchableOpacity style={styles.button}
-              onPress={() => openFilter("departement")}
-            >
+          <View style={{ width: '28%', marginBottom: 5 }}>
+            <TouchableOpacity style={styles.button}onPress={() => openFilter("departement")}>
               <Text style={styles.buttonText}>Département</Text>
             </TouchableOpacity>
             <Text>{filters.departement}</Text>
@@ -204,29 +228,29 @@ const HomeScreen = () => {
 
           
           {/* NATIONALITÉ */} 
-          <View style={{ width: '31%', marginBottom: 8 }}>
-            <TouchableOpacity style={styles.button}
-              onPress={() => openFilter("secondeNationalite")}
-            >
+          <View style={{ width: '32%', marginBottom: 5 }}>
+            <TouchableOpacity style={styles.button} onPress={() => openFilter("secondeNationalite")}>
               <Text style={styles.buttonText}>2de Nationalité</Text>
             </TouchableOpacity>
             <Text>{filters.secondeNationalite}</Text>
           </View>
 
            {/* STATUT */} 
-          <View style={{ width: '25%', marginBottom: 8,flexDirection:"row" }}>
+          <View style={{ width: '27%', marginBottom: 5,flexDirection:"row"}}>
             <View>
-              <TouchableOpacity style={styles.button}
-                onPress={() => {
-                  null;
-                }}
-              >
+              <TouchableOpacity style={[styles.button,{flexDirection:"row",alignContent:"center",alignItems:"center"}]} 
+                  onPress={() => openFilter("statut")}>
                 <Text style={styles.buttonText}>Statut</Text>
+                {
+                filters.statut == "J'ai liké" ? <AntDesign name="like" size={25} color="red" style={{marginLeft:5,marginBottom:5}} />
+                : filters.statut == "Je suis liké" ? <AntDesign name="like" size={25} color="cyan" style={{marginLeft:5,marginBottom:5}} />
+                : filters.statut == "Mes matchés" ? <AntDesign name="heart" size={25} color="red" style={{marginLeft:5,marginBottom:5}} />
+                : filters.statut == "Mes bloqués" ? <MaterialIcons name="block" size={25} color="white" style={{marginLeft:5,marginBottom:5}}/>
+                : null
+                }
+
               </TouchableOpacity>
               <Text>{filters.statut}</Text>
-            </View>
-            <View>
-              <AntDesign name="like" size={25} color="red" />
             </View>
           </View>
 
@@ -235,14 +259,10 @@ const HomeScreen = () => {
           <Modal visible={activeFilter !== null} transparent animationType="slide" >
             <View style={styles.overlay}>
               <View style={styles.popup}>
-                <Text style={styles.title}>{TITRES[activeFilter]}</Text>
+                <Text style={styles.title}>{TITRES[activeFilter]}{activeFilter}</Text>
 
                 {/* Contenu du popup depend du filtre voulu (activeFilter) */}
-                <ScrollView style={{ maxHeight: 300 }}>
-                  {activeFilter == "age" ? options = optionsAge 
-                    : activeFilter == "departement" ? options = optionsDepartement 
-                    : activeFilter == "secondeNationalite" ? options = optionsSecondeNationalite
-                    : options = options}
+               <ScrollView style={{ maxHeight: 300 }}>
                   {options.map((opt) => (
                     <TouchableOpacity
                       key={opt}
@@ -252,9 +272,6 @@ const HomeScreen = () => {
                       <Text style={{ fontWeight: filters[activeFilter] === opt ? '700' : '400' }}>{opt}</Text>
                     </TouchableOpacity>
                   ))}
-                  
-
-
                 </ScrollView>
 
                 {/* Actions */}
@@ -269,7 +286,7 @@ const HomeScreen = () => {
 
         </View>
 
-        {/* RESULTATS */}
+        {/* RESULTATS **********************************/}
         <View style={homeStyles.profilsSection}>
           {profilsFiltrees.length > 0 ? (
             <FlatList
@@ -294,6 +311,8 @@ const HomeScreen = () => {
     </View>
   );
 };
+
+//************************************************** */
 
 const styles = StyleSheet.create({
   button: {

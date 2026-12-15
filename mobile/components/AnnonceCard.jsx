@@ -32,7 +32,7 @@ export default function RecipeCard({ profils }) {
 */
   //----------------------------------------------------
 
-  console.log("AnnonceCard.jsx profils photos: " + profils.prenom ) ;
+  //console.log("AnnonceCard.jsx profils prenom: " + profils.prenom ) ;
 
   return (
     <TouchableOpacity style={annonceCardStyles.container}

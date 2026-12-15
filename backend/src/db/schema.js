@@ -12,7 +12,7 @@ export const profilsTable = pgTable("profils", {
   jailike: text("jailike"),
   jesuislikepar: text("jesuislikepar"),
   matches: text("matches"),
-  blockepar : text("blockepar"),
+  jaibloque : text("jaibloque"),
   email: text("email")
 });
 
