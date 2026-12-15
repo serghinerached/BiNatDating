@@ -41,3 +41,5 @@ app-example
 
 .env
 backend/albiimmobilier-expo-*.json
+
+/android
