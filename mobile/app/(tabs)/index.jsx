@@ -60,24 +60,24 @@ const HomeScreen = () => {
 
   // Vérifie si un champ du type "3,4" contient exactement l'id donné
   const contientId = (champ, id) =>
-    id != null &&
-    String(champ ?? "").split(",").map((s) => s.trim()).includes(String(id));
+    id != null && String(champ ?? "").split(",").map((s) => s.trim()).includes(String(id));
 
   //---------------------  
 
   // Applique tous les filtres actifs sur une liste de profils
   const filterProfils = (list, f) => {
-    const me = list.find((p) => p.email === myUserEmail);
 
     return list.filter(
       (p) =>
-        (f.age === "Tous" || String(p.age) === f.age) &&
-        (f.departement === "Tous" || p.departement === f.departement) &&
-        (f.secondeNationalite === "Tous" || p.secondeNationalite === f.secondeNationalite) &&
-        (f.statut !== "Je suis liké" || contientId(p.jailike, myProfil?.id)) &&
-        (f.statut !== "J'ai liké" || contientId(p.jesuislikepar, myProfil?.id))
-     //   (f.statut !== "Mes matchés" || contientId(p.matches, myProfil?.id))
-    );
+        (f.age === "Tous" || String(p.age) === f.age)
+        && (f.departement === "Tous" || p.departement === f.departement)
+        && (f.secondeNationalite === "Tous" || p.secondeNationalite === f.secondeNationalite)
+        && ((f.statut === "Tous") 
+        || (f.statut === "Je suis liké" && contientId(p.jailike, myProfil?.id))
+        || (f.statut === "J'ai liké" && contientId(p.jesuislikepar, myProfil?.id))
+        || (f.statut === "Mes matchés" && contientId(p.matches, myProfil?.id))
+        || (f.statut === "Mes bloqués" && contientId(myProfil.jaibloque, p.id)))
+      );
   };
 
   //--------------------------
@@ -174,19 +174,14 @@ const HomeScreen = () => {
 
         {/* IMAGE EN-TETE */}
             
-        <View style={[homeStyles.featuredImageContainer, { height: undefined, minHeight: 100,borderWidth: 1 }]}>
-          <View style={{ alignItems: "center" }}>
+        <View style={[homeStyles.featuredImageContainer, { height: undefined, minHeight: 100  }]}>
+          <View style={{ borderWidth: 0 }}>
             <Image
-              source={require('../../assets/images/coeur1.png')}
-              style={{ width: 120, height: 120 }}
+              source={require('../../assets/images/coeur2.png')}
+              style={{ width: 100, height: 100}}
               contentFit="contain"
             />
-            <View
-              style={[
-                homeStyles.featuredBadge,
-                { position: "relative", top: 0, left: 0, right: 0, bottom: 0, marginTop: -30 },
-              ]}
-            >
+            <View style={[homeStyles.featuredBadge, { position: "relative", top: 0, left: 0, right: 0, bottom: 0, marginTop: -10 }]}>
               <Text style={homeStyles.featuredBadgeText}>BiNatDating</Text>
             </View>
           </View>
@@ -201,8 +196,8 @@ const HomeScreen = () => {
               <Text style={{ fontWeight: "bold", color: "white" }}>{nbProfilsTotal}</Text>
             </View>
              <View style={{ flexDirection: 'row' }}>
-              <Text style={{ fontWeight: "bold", color: "white" }}>Trouvés : </Text>
-              <Text style={{ fontWeight: "bold", color: "white" }}>{profilsFiltrees.length}</Text>
+              <Text style={{ fontWeight: "bold", color: "yellow" }}>Trouvés : </Text>
+              <Text style={{ fontWeight: "bold", color: "yellow" }}>{profilsFiltrees.length}</Text>
             </View>
           </View>
         </View>
@@ -291,7 +286,7 @@ const HomeScreen = () => {
           {profilsFiltrees.length > 0 ? (
             <FlatList
               data={profilsFiltrees}
-              renderItem={({ item }) => <AnnonceCard profils={item} />}
+              renderItem={({ item }) => <AnnonceCard profils={item} myProfil={myProfil} />}
               keyExtractor={(item) => item.id.toString()}
               numColumns={2}
               columnWrapperStyle={homeStyles.row}

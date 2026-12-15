@@ -227,6 +227,7 @@ export const annonceCardStyles = StyleSheet.create({
     marginLeft: 10,
     marginBottom: 2,
     lineHeight: 20,
+    justifyContent: "space-between"
   },
   createdAt: {
     fontSize: 12,

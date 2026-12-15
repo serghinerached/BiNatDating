@@ -1,10 +1,12 @@
+import { AntDesign, MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { annonceCardStyles } from "../assets/styles/home.styles";
 
-export default function RecipeCard({ profils }) {
+export default function RecipeCard({ profils,myProfil }) {
+
   const router = useRouter();
 
   // URL de fallback si profils.image est vide ou invalide
@@ -30,7 +32,13 @@ export default function RecipeCard({ profils }) {
     fetchPhoto();
   }, [annonce.id]);
 */
-  //----------------------------------------------------
+
+  const contientId = (champ, id) => id != null && String(champ ?? "").split(",").map((s) => s.trim()).includes(String(id));
+  const isMatch = contientId(profils.matches, myProfil?.id)
+  const isIlike = contientId(profils.jesuislikepar, myProfil?.id)
+  const isImliked = contientId(profils.jailike, myProfil?.id)
+  const isIBlock = contientId(myProfil.jaibloque, profils?.id)
+  //***************************************************************************** */
 
   //console.log("AnnonceCard.jsx profils prenom: " + profils.prenom ) ;
 
@@ -40,18 +48,26 @@ export default function RecipeCard({ profils }) {
       activeOpacity={0.8}
     >
       <View style={[annonceCardStyles.imageContainer]}>
-    {/*  <View style={[annonceCardStyles.imageContainer,profils.valide == true && { backgroundColor: "yellow" }]}>   */} 
+        {/*  <View style={[annonceCardStyles.imageContainer,profils.valide == true && { backgroundColor: "yellow" }]}>   */} 
        
-        {profils.valide !== true && ( 
-          <Text style={{marginLeft:10,fontWeight:"bold",color:"red"}}>En cours</Text>    
-        )}
-
-        <Text style={annonceCardStyles.title} numberOfLines={1}>
-          {profils.id} - {profils.prenom}                      {profils.age} ans
-        </Text>
+        <View style={{flexDirection:"row"}}>
+          {profils.valide !== true && ( 
+            <Text style={{marginLeft:10,fontWeight:"bold",color:"red"}}>En cours</Text>    
+          )}
+          
+          <Text style={annonceCardStyles.title} numberOfLines={1}>
+            {profils.prenom}         {profils.age} ans     
+          </Text>
+          {isMatch ? <AntDesign name="heart" size={17} color="red" style={{alignSelf:"center",marginLeft:30}}/>
+            : isIlike ? <AntDesign name="like" size={17} color="red" style={{alignSelf:"center",marginLeft:30}} />
+            : isImliked ? <AntDesign name="like" size={17} color="blue" style={{alignSelf:"center",marginLeft:30}} />
+            : isIBlock ? <MaterialIcons name="block" size={17} color="black" style={{alignSelf:"center",marginLeft:30}}/>
+            : null  
+          }
+        </View>
 
         <Image
-          source={null /*JSON.stringify(profils.photos).split(",")[0].repeat(1).replace(/[\[\]"]+/g, '') || require("../assets/images/default.png")*/}
+          source={JSON.stringify(profils.photos).split(",")[0].repeat(1).replace(/[\[\]"]+/g, '') || require("../assets/images/default.png")}
           style={annonceCardStyles.image}
           contentFit="cover"
           transition={300}
