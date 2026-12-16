@@ -121,6 +121,7 @@ app.get("/api/profils/all", async (req, res) => {
 });
 
 app.get("/api/profils/:id", async (req, res) => {
+  console.log("okkkkkk");
   try {
     const { id } = req.params;
     const profilsById = await db

@@ -66,10 +66,14 @@ const HomeScreen = () => {
 
   // Applique tous les filtres actifs sur une liste de profils
   const filterProfils = (list, f) => {
-
+    var age1,age2 = 0;
+    if(f.age !== "Tous") {
+      age1 = Number((f.age).split("-")[0]);
+      age2 = Number((f.age).split("-")[1]);
+    }
     return list.filter(
       (p) =>
-        (f.age === "Tous" || String(p.age) === f.age)
+        (f.age === "Tous" || (p.age >= age1 && p.age <= age2))
         && (f.departement === "Tous" || p.departement === f.departement)
         && (f.secondeNationalite === "Tous" || p.secondeNationalite === f.secondeNationalite)
         && ((f.statut === "Tous") 
@@ -131,6 +135,7 @@ const HomeScreen = () => {
   // Applique directement la valeur cliquée et ferme le modal
   const selectValue = (value) => {
     const next = { ...filters, [activeFilter]: value };
+    console.log(next)
     setFilters(next);
     setprofilsFiltrees(filterProfils(profils, next));
     setActiveFilter(null);

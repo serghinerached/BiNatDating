@@ -75,22 +75,21 @@ export default function RecipeCard({ profils,myProfil }) {
       </View>
 
       <View style={annonceCardStyles.content}>
-          <Text style={annonceCardStyles.departementText}>
-            {profils.departement}
-          </Text>
-        
-          <Image style={{width: 50,height: 20,marginTop:17 }}
-            source={
-             profils.secondeNationalite === "Tunisienne"
-                ? require('../assets/images/franceTunisie.png')
-                : profils.secondeNationalite === "Marocaine"
-                ? require('../assets/images/franceMaroc.png')
-                : require('../assets/images/franceAlgerie.png')
-            }
-          />
-
-
+        <Text style={annonceCardStyles.departementText}>
+          {profils.departement}
+        </Text>
+      
+        <Image style={{width: 50,height: 20,marginTop:17 }}
+          source={
+            profils.secondeNationalite === "Tunisienne"
+              ? require('../assets/images/franceTunisie.png')
+              : profils.secondeNationalite === "Marocaine"
+              ? require('../assets/images/franceMaroc.png')
+              : require('../assets/images/franceAlgerie.png')
+          }
+        />
       </View>
+
     </TouchableOpacity>
   );
 }
