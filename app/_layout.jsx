@@ -22,7 +22,10 @@ import { Stack } from "expo-router";
 
 export default function RootLayout() {
   return (
-    <ClerkProvider tokenCache={tokenCache}>
+ //   <ClerkProvider tokenCache={tokenCache}> 
+      <ClerkProvider tokenCache={tokenCache}
+        publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "pk_test_bGl2ZS1iZWUtODIyNy5jbGVyay5hY2NvdW50cy5kZXYk"}
+      >
       <SafeScreen>
         <Stack
           screenOptions={{
