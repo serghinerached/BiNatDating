@@ -53,7 +53,8 @@ imageContainerDpeGes: {
   floatingButtons: {
     margin:10,
     flexDirection: "row",
-    justifyContent: "space-between",
+    alignContent:"center",
+    alignItems:"center"
   },
   floatingButton: {
     width: 40,

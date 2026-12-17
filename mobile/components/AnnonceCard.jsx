@@ -38,9 +38,8 @@ export default function RecipeCard({ profils,myProfil }) {
   const isIlike = contientId(profils.jesuislikepar, myProfil?.id)
   const isImliked = contientId(profils.jailike, myProfil?.id)
   const isIBlock = contientId(myProfil.jaibloque, profils?.id)
-  //***************************************************************************** */
 
-  //console.log("AnnonceCard.jsx profils prenom: " + profils.prenom ) ;
+  //***************************************************************************** */
 
   return (
     <TouchableOpacity style={annonceCardStyles.container}
@@ -67,7 +66,7 @@ export default function RecipeCard({ profils,myProfil }) {
         </View>
 
         <Image
-          source={null/* JSON.stringify(profils.photos).split(",")[0].repeat(1).replace(/[\[\]"]+/g, '') || require("../assets/images/default.png") */}
+          source={JSON.stringify(profils.photos).split(",")[0].repeat(1).replace(/[\[\]"]+/g, '') || require("../assets/images/default.png")}
           style={annonceCardStyles.image}
           contentFit="cover"
           transition={300}

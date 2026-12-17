@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/clerk-expo";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -14,7 +14,7 @@ import { COLORS } from "../../constants/colors";
 const AnnonceDetailScreen = () => {
   const { id } = useLocalSearchParams();
   console.log("---[id].jsx---");
-  console.log("id : ",id)
+  console.log("profilId id : ",id)
 
   const profilId = id;
   const router = useRouter();
@@ -42,7 +42,6 @@ const AnnonceDetailScreen = () => {
         const profilJson = await response.json(); // ERRORr
         setProfil(profilJson);
       } catch (error) {
-        console.error("Error loading profil detail:", error);
         console.log("Error loading profil detail : ", error.message)
       } finally {
         setLoading(false);
@@ -74,8 +73,8 @@ const AnnonceDetailScreen = () => {
       };
       getPhotosProfil();
 
-      console.log("userId     : " + profil[0].userId);
-      console.log("My user Id : " + user.id);
+      console.log("My clerck user Id : " + user.id);
+
       if(profil[0].userId !== user.id) {
         setIsMyProfil(true);
       }
@@ -121,6 +120,11 @@ const AnnonceDetailScreen = () => {
 
   const isAdmin = userMail === "serghinerached@yahoo.fr";
   const photosProfilClean = photosProfil.map(photo => cleanImageUrl(photo)).filter(photo => photo !== null);
+
+  //----------------------------
+  // for test
+  const isUserBlocked = false;
+
  //******************************************* */
 
   if (loading) return <LoadingSpinner message="Chargement de l'profil..." />;
@@ -138,33 +142,9 @@ const AnnonceDetailScreen = () => {
           <TouchableOpacity style={annonceDetailStyles.floatingButton}
             onPress={() => router.back()}
           >
-            <Ionicons name="arrow-back" size={24} color={COLORS.white} />
+            <Ionicons name="arrow-back" size={20} color={COLORS.white} />
           </TouchableOpacity> 
-
-           {/* icone modif */}
-          <TouchableOpacity style={annonceDetailStyles.floatingButton1}
-            onPress={handleUpdate}
-            disabled={isMyProfil}
-          >
-            <Ionicons
-              name={!isMyProfil ? "pencil" : null}
-              size={25}
-              color={"black"}
-            />     
-          </TouchableOpacity>  
-
-           {/* icone supp */}
-          <TouchableOpacity style={annonceDetailStyles.floatingButton1}
-            onPress={handleDelete}
-            disabled={isMyProfil}
-          >
-            <Ionicons
-              name={!isMyProfil ? "trash" : null}
-              size={25}
-              color={"black"}
-            />     
-          </TouchableOpacity>  
-        
+          <Text style={{fontSize:30,marginLeft:50,fontWeight:"bold"}}>{profil[0].prenom}</Text>
         </View>
 
         {/* Vue Num et date */}
@@ -174,22 +154,6 @@ const AnnonceDetailScreen = () => {
             <Text>N°{profil[0].id}</Text>   
           </LinearGradient>
           <Text style={annonceDetailStyles.sectionNumber}>Publié le {formattedDate}</Text>   
-          
-           {isAdmin && ( 
-              <Pressable
-                style={{
-                  backgroundColor: profil?.[0]?.valide ? "orange" : "green",
-                  padding: 5,
-                  borderRadius: 6,
-                  marginLeft: 10,
-                }}
-              >
-                <Text style={{ fontWeight: "bold", color: profil?.[0]?.valide ? "black" : "white" }}>
-                  {profil?.[0]?.valide ? "Suspendre" : "Publier"}
-                </Text>
-              </Pressable>
-            )} 
-
         </View>
 
         {/* IMAGE */}
@@ -204,7 +168,7 @@ const AnnonceDetailScreen = () => {
               }}
             >
               <Image
-                source={{ uri: null /*photo*/ }}
+                source={{ uri: photo}}
                 style={annonceDetailStyles.gridImage}
                 contentFit="cover"
               />
@@ -239,14 +203,6 @@ const AnnonceDetailScreen = () => {
         <View style={annonceDetailStyles.leftColumn}>
 
           <View style={annonceDetailStyles.leftBox}>
-            <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 60, height: 30, borderRadius: 16,justifyContent: "center",
-                alignItems: "center",}} >
-              <Text style={{color:"white",fontWeight:"bold"}}>Prenom</Text>
-            </LinearGradient>
-            <Text style={annonceDetailStyles.sectionTitle}>{profil[0].prenom}</Text>            
-          </View>
-
-          <View style={annonceDetailStyles.leftBox}>
             <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 40, height: 30, borderRadius: 16,justifyContent: "center",
                 alignItems: "center",}} >
               <Text style={{color:"white",fontWeight:"bold"}}>Age</Text>
@@ -270,12 +226,10 @@ const AnnonceDetailScreen = () => {
             <Text style={annonceDetailStyles.sectionTitle}>{profil[0].secondeNationalite}</Text>
           </View>   
 
-         
-          
         </View>
 
           { /* VUE INFORMATIONS ------------------------------------------------*/}
-        <View style={{marginLeft:25,marginTop:20}}>
+        <View style={{marginLeft:25,marginTop:20,borderWidth:1,width:"90%",padding:5,borderRadius:12}}>
           <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 110, height: 30, borderRadius: 16,justifyContent: "center",
               alignItems: "center",padding:5}} >
             <Text style={{color:"white",fontWeight:"bold"}}>Mes attentes</Text>        
@@ -283,7 +237,23 @@ const AnnonceDetailScreen = () => {
           <Text style={{ fontSize: 15,fontWeight: "bold",color: COLORS.black, marginTop:5,marginLeft:5}}>{profil[0].attentes}</Text>
         </View>   
                     
-        {/* INSTRUCTIONS CONTACT -------------------------------------------------*/}
+        {/* ACTIONS -------------------------------------------------*/}
+
+        {!isUserBlocked ?
+        <Pressable onPress={() => blockUser()}
+            style={{borderWidth:1,backgroundColor:"white",padding:10,flexDirection:"row",
+            alignItems:'center',borderRadius:20,width:90,gap:5,marginLeft:15,marginTop:20}}>
+          <Text style={{fontSize:14,fontweight:"bold",color:"black"}}>Bloquer</Text>
+          <MaterialIcons name="block" size={20} color="black" />
+        </Pressable>
+        :
+        <Pressable onPress={() => blockUser()}
+            style={{borderWidth:1,backgroundColor:"black",padding:10,flexDirection:"row",
+            alignItems:'center',borderRadius:20,width:105,gap:5}}>
+          <Text style={{fontSize:14,fontweight:"bold",color:"white"}}>Debloquer</Text>
+          <MaterialIcons name="block" size={20} color="white" />
+        </Pressable>
+        }
         
       </ScrollView>
 
