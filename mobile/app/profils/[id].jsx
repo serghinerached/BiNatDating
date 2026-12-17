@@ -280,7 +280,7 @@ const AnnonceDetailScreen = () => {
               alignItems: "center",padding:5}} >
             <Text style={{color:"white",fontWeight:"bold"}}>Mes attentes</Text>        
           </LinearGradient>
-          <Text style={{ fontSize: 15,fontWeight: "bold",color: COLORS.black, marginTop:5,marginLeft:5}}>xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</Text>
+          <Text style={{ fontSize: 15,fontWeight: "bold",color: COLORS.black, marginTop:5,marginLeft:5}}>{profil[0].attentes}</Text>
         </View>   
                     
         {/* INSTRUCTIONS CONTACT -------------------------------------------------*/}
