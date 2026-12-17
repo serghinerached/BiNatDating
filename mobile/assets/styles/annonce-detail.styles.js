@@ -20,6 +20,7 @@ export const annonceDetailStyles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 8, // optionnel
+    borderWidth:1
   },
 
 imageContainerDpeGes: {
@@ -266,7 +267,7 @@ imageContainerDpeGes: {
     marginBottom: 5,
   },
   sectionIcon: {
-    width: 34,
+    width: 50,
     height: 32,
     borderRadius: 16,
     justifyContent: "center",
@@ -313,7 +314,7 @@ imageContainerDpeGes: {
     color: COLORS.text,
   },
   sectionNumber: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: "bold",
     color: COLORS.text,
     marginTop:5   
@@ -539,11 +540,9 @@ imageContainerDpeGes: {
   leftColumn: {
     flex: 1,
     marginRight:5,
-    borderWidth:1,
     borderColor:"black",
     borderRadius:8,
-    padding:5,
-    width:160
+    marginLeft:15
   },
 
   rightColumn: {
@@ -584,6 +583,16 @@ imageContainerDpeGes: {
 
    leftBox: {
     flexDirection: "row",
+    gap: 5,
+    padding: 5,
+    alignItems: "left",
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    height:40,
+  },
+
+  leftBox3: {
     gap: 5,
     padding: 5,
     alignItems: "left",

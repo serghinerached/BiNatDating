@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 
 export const profilsTable = pgTable("profils", {
   id: serial("id").primaryKey(),
@@ -13,6 +13,8 @@ export const profilsTable = pgTable("profils", {
   jesuislikepar: text("jesuislikepar"),
   matches: text("matches"),
   jaibloque : text("jaibloque"),
-  email: text("email")
+  email: text("email"),
+  createdAt: timestamp("created_at"),
+  attentes: text("attentes")
 });
 

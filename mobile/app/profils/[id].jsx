@@ -169,7 +169,8 @@ const AnnonceDetailScreen = () => {
 
         {/* Vue Num et date */}
         <View style={annonceDetailStyles.numDateBox}>
-          <LinearGradient colors={["yellow", "yellow"]} style={annonceDetailStyles.sectionIcon} >
+          <LinearGradient colors={["yellow", "yellow"]} style={{width: 45,height: 20,borderRadius: 16,justifyContent: "center",
+              alignItems: "center",}} >
             <Text>N°{profil[0].id}</Text>   
           </LinearGradient>
           <Text style={annonceDetailStyles.sectionNumber}>Publié le {formattedDate}</Text>   
@@ -203,7 +204,7 @@ const AnnonceDetailScreen = () => {
               }}
             >
               <Image
-                source={{ uri: photo }}
+                source={{ uri: null /*photo*/ }}
                 style={annonceDetailStyles.gridImage}
                 contentFit="cover"
               />
@@ -235,38 +236,53 @@ const AnnonceDetailScreen = () => {
 
 
         {/* VUE DONNEES  -------------------------------------------------------------*/}
-        <View style={annonceDetailStyles.containerId}>
-          {/* Colonne gauche */}
-          <View style={annonceDetailStyles.leftColumn}>
+        <View style={annonceDetailStyles.leftColumn}>
 
-            <View style={annonceDetailStyles.leftBox}>
-              <LinearGradient colors={["#9C27B0", "#673AB7"]} style={annonceDetailStyles.sectionIcon} >
-                <Ionicons name="home" size={10} color={COLORS.white} />
-              </LinearGradient>
-              <Text style={annonceDetailStyles.sectionTitle}>{profil[0].age}</Text>            
-            </View>
-
-            <View style={annonceDetailStyles.leftBox}>
-              <LinearGradient colors={["#9C27B0", "#673AB7"]} style={annonceDetailStyles.sectionIcon} >
-                <Ionicons name="flame-outline" size={10} color={COLORS.white} />
-              </LinearGradient>
-              <Text style={annonceDetailStyles.sectionTitle}>{profil[0].departement}</Text>
-            </View>       
-
-             <View style={annonceDetailStyles.leftBox}>
-              <LinearGradient colors={["#9C27B0", "#673AB7"]} style={annonceDetailStyles.sectionIcon} >
-                <Ionicons name="grid-outline" size={10} color={COLORS.white} />
-              </LinearGradient>
-              <Text style={annonceDetailStyles.sectionTitle}>{profil[0].secondeNationalite}</Text>
-            </View>   
-            
+          <View style={annonceDetailStyles.leftBox}>
+            <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 60, height: 30, borderRadius: 16,justifyContent: "center",
+                alignItems: "center",}} >
+              <Text style={{color:"white",fontWeight:"bold"}}>Prenom</Text>
+            </LinearGradient>
+            <Text style={annonceDetailStyles.sectionTitle}>{profil[0].prenom}</Text>            
           </View>
+
+          <View style={annonceDetailStyles.leftBox}>
+            <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 40, height: 30, borderRadius: 16,justifyContent: "center",
+                alignItems: "center",}} >
+              <Text style={{color:"white",fontWeight:"bold"}}>Age</Text>
+            </LinearGradient>
+            <Text style={annonceDetailStyles.sectionTitle}>{profil[0].age} ans</Text>            
+          </View>
+
+          <View style={annonceDetailStyles.leftBox}>
+            <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 100, height: 30, borderRadius: 16,justifyContent: "center",
+                alignItems: "center",padding:5}}  >
+              <Text style={{color:"white",fontWeight:"bold"}}>Département</Text>        
+            </LinearGradient>
+            <Text style={annonceDetailStyles.sectionTitle}>{profil[0].departement}</Text>
+          </View>       
+
+          <View style={annonceDetailStyles.leftBox}>
+            <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 110, height: 30, borderRadius: 16,justifyContent: "center",
+                alignItems: "center",padding:5}} >
+              <Text style={{color:"white",fontWeight:"bold"}}>2de nationalité</Text>        
+            </LinearGradient>
+            <Text style={annonceDetailStyles.sectionTitle}>{profil[0].secondeNationalite}</Text>
+          </View>   
+
+         
           
         </View>
 
-        { /* VUE INFORMATIONS ------------------------------------------------*/}
-       
-          
+          { /* VUE INFORMATIONS ------------------------------------------------*/}
+        <View style={{marginLeft:25,marginTop:20}}>
+          <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 110, height: 30, borderRadius: 16,justifyContent: "center",
+              alignItems: "center",padding:5}} >
+            <Text style={{color:"white",fontWeight:"bold"}}>Mes attentes</Text>        
+          </LinearGradient>
+          <Text style={{ fontSize: 15,fontWeight: "bold",color: COLORS.black, marginTop:5,marginLeft:5}}>xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</Text>
+        </View>   
+                    
         {/* INSTRUCTIONS CONTACT -------------------------------------------------*/}
         
       </ScrollView>
