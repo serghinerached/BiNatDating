@@ -12,9 +12,11 @@ import { COLORS } from "../../constants/colors";
 
 
 const AnnonceDetailScreen = () => {
-  const { id } = useLocalSearchParams();
+  //const { id } = useLocalSearchParams();
+  const { id, myProfilId } = useLocalSearchParams();
+
   console.log("---[id].jsx---");
-  console.log("profilId id : ",id)
+  console.log("profil[Id] et myProfilId : " + id + " - " + myProfilId )
 
   const profilId = id;
   const router = useRouter();
@@ -29,6 +31,8 @@ const AnnonceDetailScreen = () => {
   const [userMail, setUserMail] = useState([]);
   const [photosProfil, setPhotosProfil] = useState([]);
   const [isMyProfil,setIsMyProfil] = useState(false);
+  const [myProfil, setMyProfil] = useState(null);
+
 
   useEffect(() => {    
     
@@ -232,7 +236,7 @@ const AnnonceDetailScreen = () => {
         <View style={{marginLeft:25,marginTop:20,borderWidth:1,width:"90%",padding:5,borderRadius:12}}>
           <LinearGradient colors={["#9C27B0", "#673AB7"]} style={{ width: 110, height: 30, borderRadius: 16,justifyContent: "center",
               alignItems: "center",padding:5}} >
-            <Text style={{color:"white",fontWeight:"bold"}}>Mes attentes</Text>        
+            <Text style={{color:"white",fontWeight:"bold"}}>Mon profil et Mes attentes</Text>        
           </LinearGradient>
           <Text style={{ fontSize: 15,fontWeight: "bold",color: COLORS.black, marginTop:5,marginLeft:5}}>{profil[0].attentes}</Text>
         </View>   

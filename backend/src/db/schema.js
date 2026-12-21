@@ -15,6 +15,7 @@ export const profilsTable = pgTable("profils", {
   jaibloque : text("jaibloque"),
   email: text("email"),
   createdAt: timestamp("created_at"),
-  attentes: text("attentes")
+  attentes: text("attentes"),
+  jesuisbloquepar: text("jesuisbloquepar")
 });
 
