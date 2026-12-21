@@ -44,10 +44,14 @@ export default function RecipeCard({ profils,myProfil }) {
   return (
     <TouchableOpacity style={annonceCardStyles.container}
     //  onPress={() => router.push(`/profils/${profils.id}`)}
-      onPress={() =>
+     onPress={() =>
       router.push({
         pathname: "/profils/[id]",
-        params: { id: profils.id, myProfil: JSON.stringify(myProfil) },
+        params: {
+          id: profils.id,                        // exigé par la route [id]
+          profilData: JSON.stringify(profils),   // tout son profil
+          myProfilId: myProfil?.id,              // ton id seulement
+        },
       })
     }
       activeOpacity={0.8}

@@ -6,23 +6,23 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { annonceDetailStyles } from "../../assets/styles/annonce-detail.styles";
-import LoadingSpinner from "../../components/LoadingSpinner";
 import { API_URL } from "../../constants/api";
 import { COLORS } from "../../constants/colors";
 
 
 const AnnonceDetailScreen = () => {
-  //const { id } = useLocalSearchParams();
-  const { id, myProfilId } = useLocalSearchParams();
+  const { id, profilData, myProfilId } = useLocalSearchParams();
+
+  // profil reçu du fichier 1 : aucune lecture de la table
+  const [profil, setProfil] = useState(() =>
+    profilData ? [JSON.parse(profilData)] : []
+  );
 
   console.log("---[id].jsx---");
   console.log("profil[Id] et myProfilId : " + id + " - " + myProfilId )
 
-  const profilId = id;
   const router = useRouter();
 
-  const [profil, setProfil] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [formattedDate,setFormatDate] = useState();
   const [visible, setVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -31,60 +31,30 @@ const AnnonceDetailScreen = () => {
   const [userMail, setUserMail] = useState([]);
   const [photosProfil, setPhotosProfil] = useState([]);
   const [isMyProfil,setIsMyProfil] = useState(false);
-  const [myProfil, setMyProfil] = useState(null);
-
-
-  useEffect(() => {    
-    
-    const loadProfilDetail = async () => {
-      setLoading(true);
-
-      try {
-        const response = await fetch(`${API_URL}/profils/${profilId}`);
-        if (!response.ok) throw new Error("Failed to fetch favorites profils");
-
-        const profilJson = await response.json(); // ERRORr
-        setProfil(profilJson);
-      } catch (error) {
-        console.log("Error loading profil detail : ", error.message)
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProfilDetail();
-
-  }, [profilId, userId]); // fin useeffect
 
 
   // FORMAT DATE
   useEffect(() => {
 
-    if (profil?.length > 0) {
+    if (!profil?.length) return;
+    const p = profil[0];
 
-      // format date
-      setFormatDate(new Date(profil[0].createdAt).toLocaleDateString("fr-FR"));
+    // format date
+    setFormatDate(new Date(p.createdAt).toLocaleDateString("fr-FR"));
 
-      // get mail user
-      const getMailUser = async () => {
-        setUserMail(profil[0].email)
-      };
-      getMailUser();
+    // get mail user
+    setUserMail(p.email);
 
-      // get mail user
-      const getPhotosProfil = async () => {
-        setPhotosProfil(profil[0].photos.split(","));
-      };
-      getPhotosProfil();
+    // get photos
+    setPhotosProfil(
+      Array.isArray(p.photos) ? p.photos : (p.photos ?? "").split(",")
+    );
 
-      console.log("My clerck user Id : " + user.id);
+    console.log("My clerck user Id : " + userId);
 
-      if(profil[0].userId !== user.id) {
-        setIsMyProfil(true);
-      }
-    }
+    setIsMyProfil(p.userId === userId);
 
-  }, [profil]); // fin useeffect
+  }, [profil, userId]); // fin useeffect
 
   //-----------------------------------------------------------
 
@@ -107,6 +77,12 @@ const AnnonceDetailScreen = () => {
 
   const handleUpdate = async () => {};
 
+  //--------------------------------------
+
+  const blockUser = async () => {
+    Alert.alert("Blocage", "Pas encore implémenté");
+  };
+
   //---------------------------------------------------------
 
   // nettoyage URL images
@@ -127,11 +103,15 @@ const AnnonceDetailScreen = () => {
 
   //----------------------------
   // for test
-  const isUserBlocked = false;
+  const contientId = (champ, id) => id != null && String(champ ?? "").split(",").map((s) => s.trim()).includes(String(id));
+  const isUserBlocked = contientId(profil[0]?.jesuisbloquepar, myProfilId)
+  const isUserLikedByMe = contientId(profil[0]?.jesuislikepar, myProfilId)
+  const isMatched = contientId(profil[0]?.matches, myProfilId)
 
+  console.log(profil[0]?.jesuisbloquepar,isUserBlocked);
  //******************************************* */
 
-  if (loading) return <LoadingSpinner message="Chargement de l'profil..." />;
+  if (!profil[0]) return <Text>Profil introuvable</Text>;
 
 
   return (
@@ -247,14 +227,14 @@ const AnnonceDetailScreen = () => {
         <Pressable onPress={() => blockUser()}
             style={{borderWidth:1,backgroundColor:"white",padding:10,flexDirection:"row",
             alignItems:'center',borderRadius:20,width:90,gap:5,marginLeft:15,marginTop:20}}>
-          <Text style={{fontSize:14,fontweight:"bold",color:"black"}}>Bloquer</Text>
+          <Text style={{fontSize:14,fontWeight:"bold",color:"black"}}>Bloquer</Text>
           <MaterialIcons name="block" size={20} color="black" />
         </Pressable>
         :
         <Pressable onPress={() => blockUser()}
-            style={{borderWidth:1,backgroundColor:"black",padding:10,flexDirection:"row",
-            alignItems:'center',borderRadius:20,width:105,gap:5}}>
-          <Text style={{fontSize:14,fontweight:"bold",color:"white"}}>Debloquer</Text>
+            style={{borderWidth:1,backgroundColor:"black",padding:7,flexDirection:"row",
+            alignItems:'center',borderRadius:20,width:105,gap:5,marginLeft:15,marginTop:20}}>
+          <Text style={{fontSize:14,fontWeight:"bold",color:"white"}}>Debloquer</Text>
           <MaterialIcons name="block" size={20} color="white" />
         </Pressable>
         }
