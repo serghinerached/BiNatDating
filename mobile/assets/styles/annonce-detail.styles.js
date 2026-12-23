@@ -318,7 +318,7 @@ imageContainerDpeGes: {
     fontSize: 13,
     fontWeight: "bold",
     color: COLORS.text,
-    marginTop:5   
+    marginBottom:5
   },
   
   AnnoncePrix2: {
@@ -529,8 +529,10 @@ imageContainerDpeGes: {
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
-    height:40,
-    marginLeft:10
+    height:30,
+    marginBottom:10,
+    marginTop:10,
+    marginLeft:5
   },
 
   containerId: {

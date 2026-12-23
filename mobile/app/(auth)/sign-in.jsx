@@ -25,7 +25,7 @@ const SignInScreen = () => {
   const { signIn, setActive, isLoaded } = useSignIn();
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState("Albi811970.Rached");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -111,10 +111,10 @@ const SignInScreen = () => {
             <View style={authStyles.inputContainer}>
               <TextInput
                 style={authStyles.textInput}
-                placeholder="Saisir votre mot de passe"
+                placeholder="Albi811970.Rached" //"Saisir votre mot de passe"
                 placeholderTextColor={COLORS.textLight}
                 value={password}
-                onChangeText={setPassword}
+              //  onChangeText={setPassword}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
               />

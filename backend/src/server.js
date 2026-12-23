@@ -97,16 +97,11 @@ app.post("/api/profils/upload", upload.single("image"), async (req, res) => {
   }
 });
 
-
 //-------------------- HEALTH ------------------
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({ success: true });
 });
-
-//-------------------- FAVORITES ------------------
-
-
 
 //-------------------- profils ------------------
 
@@ -120,8 +115,9 @@ app.get("/api/profils/all", async (req, res) => {
   }
 });
 
+//------------------------------------------------------
+
 app.get("/api/profils/:id", async (req, res) => {
-  console.log("okkkkkk");
   try {
     const { id } = req.params;
     const profilsById = await db
@@ -135,35 +131,9 @@ app.get("/api/profils/:id", async (req, res) => {
     res.status(500).json({ error: "Something went wrong" });
   }
 });
-/*
-app.get("/api/profils/user/:userId", async (req, res) => {
-  try {
-    const { userId } = req.params;
-    const profilsByUserId = await db
-      .select()
-      .from(profilsTable)
-      .where(eq(profilsTable.userId, userId));
-    res.status(200).json(profilsByUserId);
-  } catch (error) {
-    console.log("Error fetching the profils", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
-*/
-/*
-app.delete("/api/profils/:annonceId", async (req, res) => {
-  try {
-    const { annonceId } = req.params;
-    await db
-      .delete(profilsTable)
-      .where(eq(profilsTable.id, annonceId));
-    res.status(200).json({ message: "Annonce supprimé !" });
-  } catch (error) {
-    console.log("Erreur suppression annonce", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
-*/
+
+//-----------------------------------------
+
 app.post("/api/profils", async (req, res) => {
   try {
     const {prenom, genre, age, departement, secondeNationalite } = req.body;
@@ -182,158 +152,124 @@ app.post("/api/profils", async (req, res) => {
   }
 });
 
-// jointure favorites vers profils-----------------------------------------------
-/*
-app.get("/api/favorites/:userId/profils", async (req, res) => {
-  try {
-    const userId = String(req.params.userId);
+//-------------------- UPDATE profil ------------------
 
-    // On récupère les profils favorites + photo position 1
-    const profils = await db
-      .select({
-        id: profilsTable.id,
-        type: profilsTable.type,
-        chauffage: profilsTable.chauffage,
-        pieces: profilsTable.pieces,
-        surface: profilsTable.surface,
-        prix: profilsTable.prix,
-        userId: profilsTable.userId,
-        createdAt: profilsTable.createdAt,
-        image: photosTable.url, // photo principale
-      })
-      .from(favoritesTable)
-      .innerJoin(profilsTable, eq(favoritesTable.annonceId, profilsTable.id))
-      .leftJoin(photosTable, eq(photosTable.annonceId, profilsTable.id)
-)
-      .where(eq(favoritesTable.userId, userId));
-
-    res.json(profils);
-  } catch (error) {
-    console.error("ERROR favorites profils:", error);
-    res.status(500).json({ error: error.message });
-  }
-});
-*/
-//-----------photos------------------------------------
-/*
-app.get("/api/photos/all", async (req, res) => {
+app.put("/api/profils/:id", async (req, res) => {
   try {
-    const photos = await db.select().from(photosTable);
-    res.status(200).json(photos);
+    const id = Number(req.params.id);
+    const { age, departement, attentes } = req.body;
+
+    if (!age || !departement)
+      return res.status(400).json({ error: "Age et département obligatoires !" });
+
+    const updated = await db
+      .update(profilsTable)
+      .set({ age: Number(age), departement, attentes })
+      .where(eq(profilsTable.id, id))
+      .returning();
+
+    if (updated.length === 0)
+      return res.status(404).json({ error: "Profil introuvable" });
+
+    res.status(200).json(updated[0]);
   } catch (error) {
-    console.log("Error fetching the photos", error);
+    console.log("Error updating profil", error);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
 
-app.get("/api/photos/:annonceId/:pos1", async (req, res) => {
-  const { annonceId, pos1 } = req.params;
+//-------------------- LIKE / UNLIKE ------------------
 
+const idsToArray = (champ) =>
+  String(champ ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const hasId = (champ, id) => idsToArray(champ).includes(String(id));
+const addId = (champ, id) => [...new Set([...idsToArray(champ), String(id)])].join(",");
+const removeId = (champ, id) => idsToArray(champ).filter((x) => x !== String(id)).join(",");
+
+app.post("/api/profils/:id/like", async (req, res) => {
   try {
-    const photos = await db.select()
-    .from(photosTable)
-     .where(
-        and(
-          eq(photosTable.annonceId, annonceId),
-          eq(photosTable.position, parseInt(pos1))
-        )
-      );
-      
-    res.status(200).json(photos);
-  } catch (error) {
-    console.log("Error fetching the photos", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
+    const otherId = Number(req.params.id);
+    const myId = Number(req.body.myId);
+    const { action } = req.body; // "like" ou "unlike"
 
-app.get("/api/photos/:annonceId", async (req, res) => {
-  const { annonceId } = req.params;
+    if (!myId || !otherId || myId === otherId || !["like", "unlike"].includes(action))
+      return res.status(400).json({ error: "Paramètres invalides" });
 
-  try {
-    const photos = await db.select()
-    .from(photosTable)
-     .where(eq(photosTable.annonceId, annonceId));
-      
-    res.status(200).json(photos);
-  } catch (error) {
-    console.log("Error fetching the photos", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
+    const [me] = await db.select().from(profilsTable).where(eq(profilsTable.id, myId));
+    const [other] = await db.select().from(profilsTable).where(eq(profilsTable.id, otherId));
+    if (!me || !other) return res.status(404).json({ error: "Profil introuvable" });
 
-// UPLOAD LES IMAGES
-app.post("/api/photos/upload", upload.single("image"), async (req, res) => {
-  try {
-    const { annonceId, position } = req.body;
-    const file = req.file;
+    let meSet, otherSet;
 
-    if (!file) return res.status(400).json({ error: "Pas d'image fournie" });
-
-    // URL publique sur Render
-    const publicUrl = `${req.protocol}://${req.get("host")}/uploads/${file.filename}`;
-
-    // Stockage dans la BDD
-    const photo = await db.insert(photosTable).values({
-      annonceId: parseInt(annonceId),
-      position: parseInt(position || 1),
-      url: publicUrl,
-    }).returning();
-
-    res.status(201).json({ photo: photo[0] });
-  } catch (error) {
-    console.error("UPLOAD PHOTO ERROR:", error);
-    res.status(500).json({ error: "Erreur serveur lors de l'upload" });
-  }
-});
-*/
-//---------------user ---
-/*
-app.get("/api/users/:userId", async (req, res) => {
-  try {
-    const { userId } = req.params;
-    const userByUserId = await db
-      .select()
-      .from(usersTable)
-      .where(eq(usersTable.userId, userId));
-      
-    res.status(200).json(userByUserId);
-  } catch (error) {
-    console.log("Error fetching the profils", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
-*/
-//---------visites----
-
-/*
-app.get("/api/visits", async (req, res) => {
-  try {
-    let [statsRow] = await db.select().from(statsTable).limit(1);
-
-    if (!statsRow) {
-      const [newRow] = await db
-        .insert(statsTable)
-        .values({ visits: 1 })
-        .returning();
-      return res.json({ visits: newRow.visits });
+    if (action === "like") {
+      meSet = { jailike: addId(me.jailike, otherId) };                  // son id dans mon jailike
+      otherSet = { jesuislikepar: addId(other.jesuislikepar, myId) };   // mon id dans son jesuislikepar
+      if (hasId(other.jailike, myId)) {                                 // il m'avait déjà liké : match
+        meSet.matches = addId(me.matches, otherId);
+        otherSet.matches = addId(other.matches, myId);
+      }
+    } else {
+      meSet = { jailike: removeId(me.jailike, otherId), matches: removeId(me.matches, otherId) };
+      otherSet = { jesuislikepar: removeId(other.jesuislikepar, myId), matches: removeId(other.matches, myId) };
     }
 
-    const updatedVisits = statsRow.visits + 1;
+    const [meUpdated] = await db.update(profilsTable).set(meSet).where(eq(profilsTable.id, myId)).returning();
+    const [otherUpdated] = await db.update(profilsTable).set(otherSet).where(eq(profilsTable.id, otherId)).returning();
 
-    await db
-      .update(statsTable)
-      .set({ visits: updatedVisits })
-      .where(eq(statsTable.id, statsRow.id));
-
-    res.json({ visits: updatedVisits });
-  } catch (err) {
-    console.error("Erreur /api/visits :", err);
-    res.status(500).json({ error: "Impossible de mettre à jour le compteur" });
+    res.status(200).json({ me: meUpdated, other: otherUpdated });
+  } catch (error) {
+    console.log("Error like", error);
+    res.status(500).json({ error: "Something went wrong" });
   }
 });
-*/
 
-//********************************* */
+//-------------------- BLOQUER / DEBLOQUER ------------------
+
+app.post("/api/profils/:id/block", async (req, res) => {
+  try {
+    const otherId = Number(req.params.id);
+    const myId = Number(req.body.myId);
+    const { action } = req.body; // "block" ou "unblock"
+
+    if (!myId || !otherId || myId === otherId || !["block", "unblock"].includes(action))
+      return res.status(400).json({ error: "Paramètres invalides" });
+
+    const [me] = await db.select().from(profilsTable).where(eq(profilsTable.id, myId));
+    const [other] = await db.select().from(profilsTable).where(eq(profilsTable.id, otherId));
+    if (!me || !other) return res.status(404).json({ error: "Profil introuvable" });
+
+    let meSet, otherSet;
+
+    if (action === "block") {
+      meSet = {
+        jaibloque: addId(me.jaibloque, otherId),              // son id dans mon jaibloque
+        // on supprime tous les liens de like / match entre nous
+        jailike: removeId(me.jailike, otherId),
+        jesuislikepar: removeId(me.jesuislikepar, otherId),
+        matches: removeId(me.matches, otherId),
+      };
+      otherSet = {
+        jesuisbloquepar: addId(other.jesuisbloquepar, myId),  // mon id dans son jesuisbloquepar
+        jailike: removeId(other.jailike, myId),
+        jesuislikepar: removeId(other.jesuislikepar, myId),
+        matches: removeId(other.matches, myId),
+      };
+    } else {
+      meSet = { jaibloque: removeId(me.jaibloque, otherId) };
+      otherSet = { jesuisbloquepar: removeId(other.jesuisbloquepar, myId) };
+    }
+
+    const [meUpdated] = await db.update(profilsTable).set(meSet).where(eq(profilsTable.id, myId)).returning();
+    const [otherUpdated] = await db.update(profilsTable).set(otherSet).where(eq(profilsTable.id, otherId)).returning();
+
+    res.status(200).json({ me: meUpdated, other: otherUpdated });
+  } catch (error) {
+    console.log("Error block", error);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+//********************************************** */
 
 app.listen(PORT, () => {
   console.log("🔥 SERVER.JS BACKEND EXECUTÉ 🔥 on PORT: " , PORT);

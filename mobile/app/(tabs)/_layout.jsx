@@ -1,10 +1,11 @@
 import { useAuth } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, Tabs } from "expo-router";
+import { Alert } from "react-native";
 import { COLORS } from "../../constants/colors";
 
 const TabsLayout = () => {
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn, isLoaded, signOut } = useAuth();
 
   if (!isLoaded) return null;
 
@@ -52,7 +53,27 @@ const TabsLayout = () => {
           tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size} color={color} />,
         }}
       />
+
+      <Tabs.Screen
+        name="exit"
+        options={{
+          title: "Exit",
+          tabBarIcon: ({ color, size }) => <Ionicons name="exit" size={size} color={color} />,
+        }}
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault(); // ne navigue pas vers la page vide
+            Alert.alert("Déconnexion", "Veux-tu te déconnecter ?", [
+              { text: "Annuler", style: "cancel" },
+              { text: "Oui", onPress: () => signOut() },
+            ]);
+          },
+        }}
+      />
+
     </Tabs>
+
+    
   );
 };
 export default TabsLayout;

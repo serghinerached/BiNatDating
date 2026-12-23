@@ -4,9 +4,12 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { annonceCardStyles } from "../assets/styles/home.styles";
+import { useMyProfil } from "../context/MyProfilContext";
 
-export default function RecipeCard({ profils,myProfil }) {
-
+export default function RecipeCard({ profils: profilProp, myProfil }) {
+ const { profilsMaj } = useMyProfil();
+  const profils = profilsMaj[profilProp.id] ?? profilProp;
+  // ... tout le reste identique
   const router = useRouter();
 
   // URL de fallback si profils.image est vide ou invalide
@@ -50,7 +53,8 @@ export default function RecipeCard({ profils,myProfil }) {
         params: {
           id: profils.id,                        // exigé par la route [id]
           profilData: JSON.stringify(profils),   // tout son profil
-          myProfilId: myProfil?.id,              // ton id seulement
+          myProfilId: myProfil?.id, 
+          myProfilEmail: myProfil?.email             // ton id seulement
         },
       })
     }

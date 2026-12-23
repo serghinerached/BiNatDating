@@ -9,18 +9,20 @@ import AnnonceCard from "../../components/AnnonceCard.jsx";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import { API_URL } from "../../constants/api";
 import { COLORS } from "../../constants/colors";
+import { useMyProfil } from "../../context/MyProfilContext";
 
 
 const HomeScreen = () => {
   const router = useRouter();
   const { user } = useUser();  
   const myUserId = user?.id;
-  const myUserUserName = user?.username;
+  const myUserName = user?.username;
   const myUserEmail = user?.primaryEmailAddress.emailAddress;
 
   const [profils, setprofils] = useState([]);
   const [profilsFiltrees, setprofilsFiltrees] = useState([]);
-  const [myProfil, setMyProfil] = useState(null);
+  //const [myProfil, setMyProfil] = useState(null);
+  const { myProfil, setMyProfil } = useMyProfil();
   const [nbProfilsTotal,setNbProfilsTotal] = useState(0)
 
   const [loading, setLoading] = useState(true);
@@ -99,6 +101,13 @@ const HomeScreen = () => {
       setMyProfil(myProfilByEmail);
       // recup profils different mon genre
       validprofils = validprofils.filter((profils) => profils.genre != myProfilByEmail.genre);
+      // masquer ceux qui m'ont bloqué
+      validprofils = validprofils.filter(
+        (p) =>
+          !contientId(p.jaibloque, myProfilByEmail.id) &&
+          !contientId(myProfilByEmail.jesuisbloquepar, p.id)
+      );
+
       setprofils(validprofils);
       setprofilsFiltrees(filterProfils(validprofils, filters));
     } catch (error) {
@@ -156,7 +165,7 @@ const HomeScreen = () => {
 
   console.log("");
   console.log("----index.jsx----");
-  console.log("myUser id/username/email : ", myUserId + " / " + myUserUserName + " / " + myUserEmail);
+  console.log("myUser id/username/email : ", myUserId + " / " + myUserName + " / " + myUserEmail);
   console.log("myProfil id/genre : " + myProfil?.id + " / " + myProfil?.prenom + " / " + myProfil?.genre)
 
   //************************************************* */
@@ -191,7 +200,11 @@ const HomeScreen = () => {
             </View>
           </View>
 
-          <View style={{ borderWidth: 1, padding: 5, backgroundColor: COLORS.primary, borderRadius: 10, marginLeft: 100 }}>
+          <View>
+            <Text style={{fontSize:20,fontWeight:"bold"}}>Bonjour {myProfil?.prenom}</Text>
+          </View>
+
+          <View style={{ borderWidth: 1, padding: 5, backgroundColor: COLORS.primary, borderRadius: 10, marginLeft: 25 }}>
             <View style={{ flexDirection: 'row' }}>
               <Text style={{ fontWeight: "bold", color: "white" }}>Visiteurs : </Text>
               <Text style={{ fontWeight: "bold", color: "white" }}>{visites}</Text>
