@@ -19,3 +19,13 @@ export const profilsTable = pgTable("profils", {
   jesuisbloquepar: text("jesuisbloquepar")
 });
 
+//---------------------------------
+
+export const messagesTable = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  senderId: integer("sender_id").notNull(),     // id du profil qui écrit
+  receiverId: integer("receiver_id").notNull(), // id du profil destinataire
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+

@@ -47,9 +47,9 @@ const TabsLayout = () => {
       />
      
       <Tabs.Screen
-        name="favorites"
+        name="chatScreen"
         options={{
-          title: "Matchs",
+          title: "Matches",
           tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size} color={color} />,
         }}
       />

@@ -21,7 +21,6 @@ const HomeScreen = () => {
 
   const [profils, setprofils] = useState([]);
   const [profilsFiltrees, setprofilsFiltrees] = useState([]);
-  //const [myProfil, setMyProfil] = useState(null);
   const { myProfil, setMyProfil } = useMyProfil();
   const [nbProfilsTotal,setNbProfilsTotal] = useState(0)
 
@@ -188,7 +187,7 @@ const HomeScreen = () => {
 
         {/* IMAGE EN-TETE */}
             
-        <View style={[homeStyles.featuredImageContainer, { height: undefined, minHeight: 100  }]}>
+        <View style={[homeStyles.featuredImageContainer, { height: undefined, minHeight: 100,marginLeft:10  }]}>
           <View style={{ borderWidth: 0 }}>
             <Image
               source={require('../../assets/images/coeur2.png')}

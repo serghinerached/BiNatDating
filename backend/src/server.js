@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, asc, eq, or } from "drizzle-orm"; // complète ton import existant
 import express from "express";
 import fs from "fs";
 import { google } from "googleapis";
@@ -7,7 +7,7 @@ import path from "path";
 import job from "./config/cron.js";
 import { db } from "./config/db.js";
 import { ENV } from "./config/env.js";
-import { profilsTable } from "./db/schema.js";
+import { messagesTable, profilsTable } from "./db/schema.js";
 
 const __dirname = path.resolve();
 
@@ -265,6 +265,54 @@ app.post("/api/profils/:id/block", async (req, res) => {
     res.status(200).json({ me: meUpdated, other: otherUpdated });
   } catch (error) {
     console.log("Error block", error);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+//-------------------------------------------------
+
+// conversation entre deux profils
+app.get("/api/messages/:myId/:otherId", async (req, res) => {
+  try {
+    const myId = Number(req.params.myId);
+    const otherId = Number(req.params.otherId);
+
+    const messages = await db
+      .select()
+      .from(messagesTable)
+      .where(
+        or(
+          and(eq(messagesTable.senderId, myId), eq(messagesTable.receiverId, otherId)),
+          and(eq(messagesTable.senderId, otherId), eq(messagesTable.receiverId, myId))
+        )
+      )
+      .orderBy(asc(messagesTable.createdAt));
+
+    res.status(200).json(messages);
+  } catch (error) {
+    console.log("Error fetching messages", error);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+// envoyer un message
+app.post("/api/messages", async (req, res) => {
+  try {
+    const senderId = Number(req.body.senderId);
+    const receiverId = Number(req.body.receiverId);
+    const content = String(req.body.content ?? "").trim();
+
+    if (!senderId || !receiverId || !content)
+      return res.status(400).json({ error: "Message invalide" });
+
+    const [message] = await db
+      .insert(messagesTable)
+      .values({ senderId, receiverId, content })
+      .returning();
+
+    res.status(201).json(message);
+  } catch (error) {
+    console.log("Error sending message", error);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
