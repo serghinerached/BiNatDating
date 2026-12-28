@@ -82,7 +82,7 @@ const ChatScreen = () => {
                                 params: {
                                 image: String(item?.photos ?? "").split(",")[0].trim(),                        // exigé par la route [id]
                                 name: item?.prenom,   // tout son profil
-                                receiverId: profilsMatched?.id, 
+                                receiverId: item?.id, 
                                 senderId: myProfil?.id             // ton id seulement
                                 },
                             })

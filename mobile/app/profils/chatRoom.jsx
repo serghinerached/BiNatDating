@@ -3,14 +3,14 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
-    Alert,
-    FlatList,
-    KeyboardAvoidingView,
-    Platform,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { API_URL } from "../../constants/api";
 import { COLORS } from "../../constants/colors";
@@ -64,7 +64,12 @@ const ChatRoomScreen = () => {
           content,
         }),
       });
-      if (!response.ok) throw new Error("Echec envoi");
+      
+      if (!response.ok) {
+        const texteErreur = await response.text();
+        console.log("POST status :", response.status, texteErreur);
+        throw new Error("Echec envoi");
+      }
 
       const message = await response.json();
       setMessages((prev) => [...prev, message]); // affichage immédiat
